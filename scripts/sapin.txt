@@ -1,0 +1,28 @@
+# Voix-off de sapin.html (sujet du 6 décembre 2026, choisi par Benoit : les cueilleurs de graines de sapin en Géorgie). Syntaxe : voir docs/MODELE.md, section « Voix-off ».
+# Ton triste : balises d'émotion eleven_v3 entre accolades, non affichées.
+# Sources :
+# - National Geographic, 21/12/2017 (John Wendle) : Europe ~75 millions de sapins/an, ~60 % de Nordmann ; cueilleurs grimpent à plus de 30 m ;
+#   « many years, people fall to their deaths », pas de statistiques ; ~21 cents la livre de cônes ; Fair Trees paie ~90 cents (≈ 4 fois plus), harnais, assurance.
+#   https://www.nationalgeographic.com/science/article/georgia-mountains-christmas-tree-harvesting-fair-trees-danger
+# - ISET Policy Institute (Tbilissi) : ~80 % des Nordmann cultivés en Europe issus de graines de l'ouest de la Géorgie ; ~2 € le kilo de graines (chiffre 2011) ;
+#   1 kg de graines = jusqu'à 5 000 sapins après 5 à 10 ans. https://iset-pi.ge/en/blog/667-the-georgian-christmas-tree
+# - Le Temps (reportage Julien Pebrel) : montagnes de Ratcha, cimes entre 30 et 50 m. https://www.letemps.ch/culture/georgie-aux-racines-sapin-nordmann
+# - Geographical, déc. 2020 : 25 à 70 tonnes de graines exportées par an, plus de 80 % vers le Danemark. https://www.pressreader.com/uk/geographical/20201201/281513638690113
+# - Journalismfund « Bitter seeds of Christmas » : entreprises surtout danoises. https://www.journalismfund.eu/bitter-seeds-of-christmas
+# - Prix moyen d'un Nordmann en France : 32,80 € (AFSNN, 2023). https://www.moneyvox.fr/actu/77145/sapin-de-noel-un-budget-de-27-euros-pour-un-arbre-naturel
+# - Calcul illustratif : 5 000 sapins × 30 € = 150 000 €.
+{sad} Quelqu'un a risqué sa vie pour ton sapin de Noël et il a été payé deux euros.
+Le sapin le plus vendu en Europe s'appelle le Nordmann. C'est celui qui ne perd presque pas ses aiguilles. En Europe, six sapins de Noël sur dix sont des Nordmann.
+Mais avant d'arriver dans ton salon… il a commencé sa vie très loin d'ici. En Géorgie. Un petit pays entre la Russie et la Turquie.
+Environ huit Nordmann sur dix, en Europe, poussent à partir de graines cueillies là-bas. Dans les montagnes de Ratcha.
+Le problème, c'est que ces graines sont cachées dans des cônes. Et les cônes poussent tout en haut de sapins sauvages géants. À quarante mètres du sol. La hauteur d'un immeuble de treize étages.
+Alors chaque automne, des hommes des villages grimpent. À la force des bras. {softly} Souvent sans harnais.
+{sighs} Il n'existe aucun chiffre officiel. Mais selon National Geographic… certaines années, des cueilleurs tombent. Et meurent.
+Et combien ils gagnent_? Selon un institut économique géorgien… environ deux euros. Pour un kilo de graines.
+Or un seul kilo de graines peut donner jusqu'à cinq mille sapins. Et en France, un Nordmann se vend en moyenne plus de trente euros.
+Deux euros pour le cueilleur… et environ 150 000[cent cinquante mille] euros de sapins dans les magasins.
+Entre les deux_? Le Danemark. Plus de huit graines sur dix partent là-bas. Des pépiniéristes danois les sèment, les font pousser… puis revendent les sapins dans toute l'Europe. Jusqu'en France.
+Il existe une exception. Une entreprise danoise, Fair Trees, paie ses cueilleurs environ quatre fois plus. Et elle leur donne un harnais et une assurance.
+{sad} Mais quand tu achètes ton sapin, personne ne te dit d'où vient sa graine… ni qui est monté la chercher.
+{softly} Ce soir, quand tu allumeras les guirlandes… tu y penseras_? Dis-le en commentaire.
+Moi, c'est Séléné. Abonne-toi pour ne rien rater_!

@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton sapin de Noël : la graine cueillie en Géorgie</title>
+</head>
+<body>
+<!-- Vidéo TikTok « Quelqu'un a risqué sa vie pour ton sapin de Noël » (charte : docs/MODELE.md),
+     avec Séléné en bas à gauche, en mode triste (sujet du 6 décembre 2026, choisi par Benoit).
+     Voix-off : scripts/sapin.txt → node tools/voix.mjs sapin ; node tools/enveloppe.mjs sapin
+     Chiffres et sources : en tête de scripts/sapin.txt. Tout est dessiné (pas de photo). -->
+<script src="lib/motion.js"></script>
+<script src="assets/sapin_words.js"></script>
+<script src="assets/sapin_env.js"></script>
+<script src="lib/selene.js"></script>
+<script>
+(async () => {
+const { M, setup, start, S, Wt, captions, addShake, E, p, pop, lerp, clamp, fmt, el, show, tf, txt, title, card, chip, emoji, bg, hash } = Motion;
+await setup({
+  duration: 99,
+  words: window.WORDS,
+  audio: 'assets/voix_sapin.mp3',
+  emojis: '🎄🌲🇬🇪🇩🇰📍🏢💰🛒💬👇🦺🌱🏠⭐❓✔',
+});
+const { W, H, CX } = M, { GREEN, RED, CREAM, INK, WHITE } = M.C;
+const YEL = '#FFD23F', ORA = '#F39C12', BLUE = '#3498DB', GREY = '#B8B2A7', NIGHT = '#2C3E50';
+const FIR = '#1E8449', FIR2 = '#27AE60', BARK = '#7B4A2A', CONE = '#8E5B34';
+
+// --- briques propres à cette vidéo ----------------------------------------------
+const at = (g, x, y, s = 1, r = 0) => tf(g, x, y, s, r);
+const hit = (t, t0, w = .3) => Math.max(0, 1 - Math.abs(t - t0) / w);
+const shock = (t, t0, w = .3, k = .25) => addShake(hit(t, t0, w) * k);
+function stamp(parent, str, color = RED, size = 100) {
+  const g = el('g', {}, parent), inner = el('g', {}, g);
+  const t = txt(inner, str, { size, fill: color });
+  t.t.setAttribute('y', size * .36);
+  const w = t.w + size * .9, h = size * 1.5;
+  inner.insertBefore(el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 22, fill: CREAM, stroke: color, 'stroke-width': 14 }), t.g);
+  inner.insertBefore(el('rect', { x: -w / 2 + 12, y: -h / 2 + 12, width: w, height: h, rx: 22, fill: INK }), inner.firstChild);
+  return { g, update(x, y, t, t0, r = -6) { const k = clamp((t - t0) / .25); show(g, t >= t0); tf(g, x, y, 1, r); tf(inner, 0, 0, lerp(2.2, 1, E.out(k))); g.setAttribute('opacity', fmt(Math.min(1, k * 2))); } };
+}
+function bigNum(parent, size, fill = RED) {
+  const t = el('text', { 'text-anchor': 'middle', 'font-size': size, y: size * .36, fill, stroke: INK, 'stroke-width': size * .09, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, parent);
+  return { t, set(s) { t.textContent = s; } };
+}
+// Sapin dessiné : origine au pied du tronc, hauteur h, largeur w.
+// o.deco : guirlandes, boules et étoile (sapin de Noël) ; o.cones : cônes dressés au sommet (sapin sauvage).
+function fir(parent, h = 600, w = 380, o = {}) {
+  const g = el('g', {}, parent);
+  const trunk = h * .1, tiers = o.tiers || 4;
+  el('rect', { x: -w * .06, y: -trunk - 4, width: w * .12, height: trunk + 4, fill: BARK, stroke: INK, 'stroke-width': 6 }, g);
+  const top = -h, base = -trunk, th = (base - top) / tiers;
+  const lights = [];
+  for (let i = tiers - 1; i >= 0; i--) {
+    const y0 = top + i * th * .82, y1 = top + (i + 1) * th + (i === tiers - 1 ? 0 : th * .1);
+    const hw = w / 2 * (.35 + .65 * (i + 1) / tiers);
+    el('path', { d: `M0,${fmt(y0)} L${fmt(hw)},${fmt(y1)} Q0,${fmt(y1 + th * .12)} ${fmt(-hw)},${fmt(y1)} Z`, fill: i % 2 ? FIR : FIR2, stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, g);
+    if (o.deco) {
+      el('path', { d: `M${fmt(-hw * .8)},${fmt(y1 - th * .35)} Q0,${fmt(y1 - th * .05)} ${fmt(hw * .7)},${fmt(y1 - th * .45)}`, fill: 'none', stroke: YEL, 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+      for (let j = 0; j < 3; j++) {
+        const x = lerp(-hw * .6, hw * .6, (j + .5) / 3) + (hash(i * 7 + j) - .5) * 30, y = y1 - th * (.15 + .25 * hash(i * 3 + j));
+        lights.push(el('circle', { cx: fmt(x), cy: fmt(y), r: fmt(w * .03), fill: [RED, YEL, BLUE][(i + j) % 3], stroke: INK, 'stroke-width': 4 }, g));
+      }
+    }
+  }
+  if (o.deco) el('path', { d: starPath(w * .1, w * .045), transform: `translate(0,${fmt(top - w * .02)})`, fill: YEL, stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
+  if (o.cones) for (let j = 0; j < o.cones; j++) {
+    const hw = w / 2 * .35, x = lerp(-hw * .7, hw * .7, (j + .5) / o.cones), y = top + th * (.45 + .25 * hash(j + 4));
+    el('ellipse', { cx: fmt(x), cy: fmt(y), rx: fmt(w * .025), ry: fmt(w * .06), fill: CONE, stroke: INK, 'stroke-width': 4 }, g);
+  }
+  return { g, blink(t) { lights.forEach((l, i) => l.setAttribute('opacity', (Math.sin(t * 4 + i * 1.7) > -.3) ? 1 : .35)); } };
+}
+const starPath = Motion.starPath;
+// Petit grimpeur (origine aux mains, accroché au-dessus de lui) ; set(t, climb) bouge bras et jambes.
+function climber(parent, s = 1) {
+  const g = el('g', {}, parent), st = { stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
+  const armL = el('path', st, g), armR = el('path', st, g), legL = el('path', st, g), legR = el('path', st, g);
+  el('rect', { x: -14, y: 36, width: 28, height: 78, rx: 12, fill: RED, stroke: INK, 'stroke-width': 6 }, g);
+  el('circle', { cx: 0, cy: 18, r: 20, fill: '#E0B48A', stroke: INK, 'stroke-width': 6 }, g);
+  el('path', { d: 'M-20,12 Q0,-12 20,12 Z', fill: NIGHT, stroke: INK, 'stroke-width': 5 }, g);
+  return { g, set(t, k = 1) {
+    const a = Math.sin(t * 5) * k, b = Math.sin(t * 5 + Math.PI) * k;
+    armL.setAttribute('d', `M-6,46 L${fmt(-30)},${fmt(10 + a * 18)} L${fmt(-18)},${fmt(-24 + a * 22)}`);
+    armR.setAttribute('d', `M6,46 L${fmt(30)},${fmt(10 + b * 18)} L${fmt(18)},${fmt(-24 + b * 22)}`);
+    legL.setAttribute('d', `M-8,110 L${fmt(-34)},${fmt(140 + b * 14)} L${fmt(-22)},${fmt(176 + b * 10)}`);
+    legR.setAttribute('d', `M8,110 L${fmt(34)},${fmt(140 + a * 14)} L${fmt(22)},${fmt(176 + a * 10)}`);
+  }, at(x, y, r = 0) { g.setAttribute('transform', `translate(${fmt(x)},${fmt(y)}) rotate(${fmt(r)}) scale(${s})`); } };
+}
+// Sachet de graines (≈ 220 × 260).
+function seedBag(parent, label = '1 KG') {
+  const g = el('g', {}, parent);
+  el('path', { d: 'M-100,-110 L100,-110 L120,130 L-120,130 Z', fill: INK, transform: 'translate(12,12)' }, g);
+  el('path', { d: 'M-100,-110 L100,-110 L120,130 L-120,130 Z', fill: '#D9B98C', stroke: INK, 'stroke-width': 8, 'stroke-linejoin': 'round' }, g);
+  el('path', { d: 'M-100,-110 Q0,-150 100,-110', fill: 'none', stroke: INK, 'stroke-width': 8 }, g);
+  for (let i = 0; i < 9; i++) el('ellipse', { cx: fmt(-60 + (i % 3) * 60 + (hash(i) - .5) * 20), cy: fmt(60 + Math.floor(i / 3) * 0 + (hash(i + 9) - .5) * 40), rx: 12, ry: 7, fill: CONE, stroke: INK, 'stroke-width': 3, transform: `rotate(${fmt(hash(i + 3) * 180)},${fmt(-60 + (i % 3) * 60)},60)` }, g);
+  const t = txt(g, label, { size: 62 }); t.g.setAttribute('transform', 'translate(0,-10)');
+  return g;
+}
+// Drapeau du Danemark (300 × 210).
+function flagDK(parent) {
+  const g = el('g', {}, parent);
+  card(g, -150, -105, 300, 210, RED, 14, 10, 7);
+  el('rect', { x: -70, y: -101, width: 36, height: 202, fill: WHITE }, g);
+  el('rect', { x: -146, y: -18, width: 292, height: 36, fill: WHITE }, g);
+  el('rect', { x: -150, y: -105, width: 300, height: 210, rx: 14, fill: 'none', stroke: INK, 'stroke-width': 7 }, g);
+  return g;
+}
+// Étiquette de prix accrochée.
+function priceTag(parent, l1, l2, fill = YEL) {
+  const g = el('g', {}, parent);
+  el('path', { d: 'M-150,-80 L150,-80 L150,80 L-150,80 L-200,0 Z', fill: INK, transform: 'translate(10,10)' }, g);
+  el('path', { d: 'M-150,-80 L150,-80 L150,80 L-150,80 L-200,0 Z', fill, stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, g);
+  el('circle', { cx: -160, cy: 0, r: 12, fill: CREAM, stroke: INK, 'stroke-width': 5 }, g);
+  const a = txt(g, l1, { size: 40 }); a.g.setAttribute('transform', 'translate(10,-18)');
+  const b = txt(g, l2, { size: 58, fill: RED, sw: 7 }); b.g.setAttribute('transform', 'translate(10,52)');
+  return g;
+}
+
+// --- débuts de scène, calés sur la voix ------------------------------------------
+const T = {
+  nord: Wt('Le') - .15, loin: Wt('Mais') - .2, huit: Wt('Environ') - .2, cones: Wt('problème') - .5,
+  grim: Wt('Alors') - .2, mort: Wt("n'existe") - .4, comb: Wt('combien') - .45, kilo: Wt('Or') - .2,
+  bal: Wt('Deux', 1, Wt('trente')) - .2, dk: Wt('Entre', 1, Wt('magasins')) - .2, fair: Wt('existe', 1, Wt('France', 2)) - .45,
+  orig: Wt('Mais', 1, Wt('assurance')) - .2, cta: Wt('Ce') - .2,
+};
+const tDis = Wt('Dis-le');
+
+// ====== 1. ACCROCHE : Quelqu'un a risqué sa vie pour ton sapin de Noël et il a été payé deux euros.
+//        Visuel dès la 1re image : un sapin de Noël géant, un minuscule grimpeur accroché sous l'étoile, « 40 M ».
+S(0, T.nord, (cam) => {
+  const tRis = Wt('risqué'), tSap = Wt('sapin'), tPay = Wt('payé'), tDeux = Wt('deux');
+  bg(cam, NIGHT, false);
+  for (let i = 0; i < 40; i++) el('circle', { cx: fmt(hash(i) * 960), cy: fmt(160 + hash(i + 50) * 900), r: fmt(2 + hash(i + 9) * 4), fill: CREAM, opacity: .7 }, cam);
+  const head = title(cam, ['TON SAPIN', ['DE NOËL', RED]], { size: 112, shadow: 0, sw: 12 });
+  const headBg = el('g', {}, cam);
+  const tree = fir(cam, 700, 500, { deco: true, tiers: 5 });
+  const cl = climber(cam, .8);
+  const ruler = el('g', {}, cam);
+  el('path', { d: 'M0,0 L0,-690 M-22,-660 L0,-690 L22,-660 M-22,-30 L0,0 L22,-30', fill: 'none', stroke: CREAM, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ruler);
+  const m40 = chip(cam, '40 M', CREAM, INK, 50);
+  const ris = chip(cam, 'A RISQUÉ SA VIE', RED, CREAM, 58);
+  const pay = chip(cam, 'PAYÉ', CREAM, INK, 50);
+  const two = el('g', {}, cam), nb = bigNum(two, 260, YEL); nb.set('2 €');
+  // le titre est sur un bandeau crème pour rester lisible sur la nuit
+  head.remove(); const hb = el('g', {}, cam); card(hb, -400, -130, 800, 260, CREAM, 34, 12, 8); hb.appendChild(head);
+  return t => {
+    at(hb, CX, 300, lerp(1.08, 1, p(t, 0, .3, E.out)), -2);
+    const zoom = lerp(1, 1.04, p(t, 0, 4));
+    at(tree.g, CX + 60, 1160, zoom, Math.sin(t * 1.5) * 1.2);
+    tree.blink(t);
+    // le grimpeur est accroché juste sous l'étoile, il glisse un peu sur « risqué »
+    const slip = hit(t, tRis + .25, .25) * 20;
+    cl.set(t, .5 + .5 * p(t, tRis - .2, tRis));
+    cl.at(CX + 60 + 40, 1160 - 700 * zoom + 90 + slip, Math.sin(t * 3) * 4);
+    at(ruler, 160, 1150, 1); ruler.setAttribute('opacity', fmt(lerp(.6, 1, p(t, 0, .3))));
+    m40.update(160, 800, pop(t, -.2), -4);
+    ris.update(CX + 40, 1085, pop(t, tRis - .1) * (1 - p(t, tPay - .3, tPay - .1)), -3);
+    pay.update(CX + 40, 1085, pop(t, tPay - .2), 3);
+    at(two, CX + 60, 800, pop(t, tDeux - .05, .3), -6);
+    shock(t, tRis + .2, .3, .25);
+    shock(t, tDeux + .1, .35, .45);
+  };
+});
+
+// ====== 2. LE NORDMANN : le plus vendu, ne perd presque pas ses aiguilles, 6 sapins sur 10 en Europe =====
+S(T.nord, T.loin, (cam, a) => {
+  const tVen = Wt('vendu'), tNor = Wt('Nordmann'), tAig = Wt('aiguilles'), tSix = Wt('six'), tNor2 = Wt('Nordmann', 2);
+  bg(cam);
+  const tag = chip(cam, 'LE PLUS VENDU EN EUROPE', INK, CREAM, 46);
+  const name = title(cam, [['NORDMANN', GREEN]], { size: 150, shadow: 0, sw: 14 });
+  const tree = fir(cam, 420, 300, { tiers: 4 });
+  const aig = chip(cam, 'PERD PEU SES AIGUILLES', GREEN, INK, 44);
+  const row = el('g', {}, cam), mini = [];
+  for (let i = 0; i < 10; i++) { const m = el('g', {}, row); const f = fir(m, 150, 100, { tiers: 3 }); if (i >= 6) f.g.setAttribute('opacity', .25); mini.push(m); }
+  const six = el('g', {}, cam), nb = bigNum(six, 130, GREEN); nb.set('6 SUR 10');
+  return t => {
+    const kR = p(t, tSix - .4, tSix - .1);
+    tag.update(CX, 250, pop(t, a + .05), -2);
+    at(name, CX, 440, pop(t, tNor - .25, .35), -2);
+    at(tree.g, CX, 1000, pop(t, a + .2, .35) * (1 - kR));
+    aig.update(CX, 1080, pop(t, tAig - .4) * (1 - kR), 2);
+    mini.forEach((m, i) => at(m, 150 + (i % 5) * 180, 820 + Math.floor(i / 5) * 200, pop(t, tSix - .1 + i * .06, .3)));
+    at(six, CX, 520, pop(t, tSix + .3, .35), -3);
+    show(name, t < tSix + .2);
+    shock(t, tSix + .4, .3, .2);
+  };
+}, { swipe: GREEN });
+
+// ====== 3. TRÈS LOIN D'ICI : en Géorgie, entre la Russie et la Turquie ================================
+S(T.loin, T.huit, (cam, a) => {
+  const tSal = Wt('salon'), tGeo = Wt('Géorgie'), tRus = Wt('Russie'), tTur = Wt('Turquie');
+  bg(cam);
+  const head = title(cam, ['TRÈS LOIN', ["D'ICI…", RED]], { size: 110, shadow: 0, sw: 12 });
+  const map = el('g', {}, cam);
+  el('rect', { x: -420, y: -300, width: 840, height: 600, rx: 30, fill: INK, transform: 'translate(12,12)' }, map);
+  el('rect', { x: -420, y: -300, width: 840, height: 600, rx: 30, fill: '#E8DCC4', stroke: INK, 'stroke-width': 8 }, map);
+  el('path', { d: 'M-414,-294 L414,-294 L414,-80 Q200,-60 60,-90 Q-100,-120 -200,-70 Q-320,-40 -414,-70 Z', fill: GREY, stroke: INK, 'stroke-width': 6 }, map);   // Russie
+  el('path', { d: 'M-414,140 Q-200,90 0,120 Q200,150 414,110 L414,294 L-414,294 Z', fill: GREY, stroke: INK, 'stroke-width': 6 }, map);                    // Turquie
+  el('path', { d: 'M-414,-40 Q-300,-30 -230,10 Q-210,80 -300,110 Q-380,130 -414,120 Z', fill: BLUE, stroke: INK, 'stroke-width': 6 }, map);              // mer Noire
+  el('path', { d: 'M300,-60 Q380,-50 414,-40 L414,100 Q360,90 330,40 Q300,0 300,-60 Z', fill: BLUE, stroke: INK, 'stroke-width': 6 }, map);              // Caspienne
+  const geo = el('path', { d: 'M-225,-40 Q-120,-80 20,-60 Q120,-50 170,-20 Q140,40 40,50 Q-80,70 -200,40 Z', fill: RED, stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, map);
+  const pin = el('g', {}, cam); emoji(pin, '📍', 110);
+  const lG = chip(cam, 'GÉORGIE', RED, CREAM, 52), lR = chip(cam, 'RUSSIE', INK, CREAM, 40), lT = chip(cam, 'TURQUIE', INK, CREAM, 40);
+  return t => {
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    at(map, CX, 790, pop(t, tSal - .3, .35));
+    geo.setAttribute('opacity', fmt(.3 + .7 * p(t, tGeo - .2, tGeo + .1)));
+    at(pin, CX - 20, 690 - 20 * Math.abs(Math.sin(t * 4)) * p(t, tGeo, tGeo + .2), pop(t, tGeo - .1, .35));
+    lG.update(CX - 20, 860, pop(t, tGeo), -2);
+    lR.update(CX + 200, 580, pop(t, tRus - .1), 2);
+    lT.update(CX + 200, 1010, pop(t, tTur - .1), -2);
+    shock(t, tGeo + .1, .3, .2);
+  };
+}, { swipe: RED });
+
+// ====== 4. 8 NORDMANN SUR 10 viennent de graines cueillies là-bas, dans les montagnes de Ratcha ==========
+S(T.huit, T.cones, (cam, a) => {
+  const tHuit = Wt('huit'), tGra = Wt('graines'), tMon = Wt('montagnes'), tRat = Wt('Ratcha');
+  bg(cam);
+  const n = el('g', {}, cam), nb = bigNum(n, 170, RED); nb.set('8 SUR 10');
+  const sub = chip(cam, 'DES NORDMANN EN EUROPE', INK, CREAM, 44);
+  const bag = el('g', {}, cam); seedBag(bag, 'GRAINES');
+  const geo = chip(cam, '🇬🇪 GÉORGIE', RED, CREAM, 46);
+  const mt = el('g', {}, cam);
+  el('path', { d: 'M-430,0 L-250,-260 L-120,-120 L40,-360 L200,-150 L300,-250 L430,0 Z', fill: GREY, stroke: INK, 'stroke-width': 8, 'stroke-linejoin': 'round' }, mt);
+  el('path', { d: 'M40,-360 L-10,-290 L20,-300 L50,-270 L85,-300 Z M-250,-260 L-285,-210 L-250,-220 L-220,-205 Z', fill: WHITE, stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, mt);
+  for (let i = 0; i < 9; i++) { const f = fir(mt, 90 + hash(i) * 60, 60 + hash(i) * 30, { tiers: 3 }); at(f.g, -380 + i * 95, 0); }
+  const rat = chip(cam, 'MONTAGNES DE RATCHA', INK, CREAM, 48);
+  return t => {
+    const kM = p(t, tMon - .4, tMon - .1);
+    at(n, CX, 430, pop(t, tHuit - .1, .35), -3);
+    sub.update(CX, 600, pop(t, tHuit + .3), 2);
+    at(bag, CX - 140, 860, pop(t, tGra - .2, .35) * (1 - kM), -4);
+    geo.update(CX + 180, 860, pop(t, tGra + .2) * (1 - kM), 3);
+    at(mt, CX, 1100, pop(t, tMon - .2, .4));
+    rat.update(CX, 640, pop(t, tRat - .2), -2);
+    show(sub.g, t < tMon - .2 && t >= tHuit + .3);
+    shock(t, tHuit + .1, .3, .2);
+  };
+}, { swipe: GREEN });
+
+// ====== 5. LES CÔNES, tout en haut de sapins sauvages géants : 40 mètres = immeuble de 13 étages =======
+S(T.cones, T.grim, (cam, a) => {
+  const tCon = Wt('cônes'), tHaut = Wt('haut'), tGea = Wt('géants'), t40 = Wt('quarante'), tImm = Wt('immeuble'), t13 = Wt('treize');
+  bg(cam);
+  const head = title(cam, ['LES GRAINES SONT', ['DANS LES CÔNES', RED]], { size: 72, shadow: 0, sw: 10 });
+  const cone = el('g', {}, cam);
+  el('ellipse', { cx: 0, cy: 0, rx: 70, ry: 150, fill: CONE, stroke: INK, 'stroke-width': 8 }, cone);
+  for (let i = -3; i <= 3; i++) el('path', { d: `M-60,${i * 36} Q0,${i * 36 + 26} 60,${i * 36}`, fill: 'none', stroke: INK, 'stroke-width': 5 }, cone);
+  const tree = fir(cam, 860, 420, { tiers: 6, cones: 5 });
+  const ring = el('ellipse', { rx: 120, ry: 80, fill: 'none', stroke: RED, 'stroke-width': 10, 'stroke-dasharray': '24 14' }, cam);
+  const ruler = el('path', { d: 'M0,0 L0,-830 M-22,-800 L0,-830 L22,-800 M-22,-30 L0,0 L22,-30', fill: 'none', stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cam);
+  const m40 = el('g', {}, cam), nb = bigNum(m40, 120, RED); nb.set('40 M');
+  const bld = el('g', {}, cam);
+  card(bld, -80, -830, 160, 830, '#D6CFC2', 8, 10, 7);
+  for (let i = 0; i < 13; i++) { el('line', { x1: -80, x2: 80, y1: fmt(-i * 63.8), y2: fmt(-i * 63.8), stroke: INK, 'stroke-width': 3 }, bld); [-40, 0, 40].forEach(x => el('rect', { x: x - 12, y: fmt(-i * 63.8 - 48), width: 24, height: 30, fill: BLUE, stroke: INK, 'stroke-width': 3 }, bld)); }
+  const et = chip(cam, '13 ÉTAGES', INK, CREAM, 46);
+  return t => {
+    const kT = p(t, tHaut - .4, tHaut - .1);
+    at(head, CX, 290, pop(t, a + .05, .35) * (1 - kT), -2);
+    at(cone, CX, 750, pop(t, tCon - .3, .35) * (1 - kT), Math.sin(t * 2) * 5);
+    const tx = CX - 20;
+    at(tree.g, tx, 1150, pop(t, tHaut - .3, .35));
+    ring.setAttribute('transform', `translate(${tx},${1150 - 860 + 120})`); show(ring, t >= tGea - .2);
+    ring.setAttribute('opacity', fmt(p(t, tGea - .2, tGea)));
+    at(ruler, tx - 290, 1150); ruler.setAttribute('opacity', fmt(p(t, t40 - .3, t40)));
+    at(m40, tx + 300, 235, pop(t, t40 - .1, .35), -4);
+    at(bld, tx + 310, 1150, pop(t, tImm - .3, .35));
+    et.update(tx + 230, 1080, pop(t, t13 - .1), -3);
+    show(m40, t >= t40 - .2);
+    shock(t, t40 + .1, .3, .25);
+  };
+}, { swipe: RED });
+
+// ====== 6. ILS GRIMPENT : à la force des bras, souvent sans harnais ===================================
+S(T.grim, T.mort, (cam, a) => {
+  const tAut = Wt('automne'), tGri = Wt('grimpent'), tFor = Wt('force'), tSan = Wt('sans');
+  bg(cam);
+  const trunk = el('g', {}, cam);
+  el('rect', { x: -60, y: -1200, width: 120, height: 1400, fill: BARK, stroke: INK, 'stroke-width': 8 }, trunk);
+  for (let i = 0; i < 14; i++) el('path', { d: `M${i % 2 ? 60 : -60},${-1100 + i * 90} l${i % 2 ? 160 : -160},${-50}`, stroke: BARK, 'stroke-width': 22, 'stroke-linecap': 'round' }, trunk);
+  for (let i = 0; i < 14; i++) el('path', { d: `M${i % 2 ? 60 : -60},${-1100 + i * 90} l${i % 2 ? 160 : -160},${-50}`, fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round', opacity: .5 }, trunk);
+  const cl = climber(cam, 1.3);
+  const tag = chip(cam, 'CHAQUE AUTOMNE', INK, CREAM, 48);
+  const forc = chip(cam, 'À LA FORCE DES BRAS', INK, CREAM, 48);
+  const st = stamp(cam, 'SANS HARNAIS', RED, 80);
+  return t => {
+    tag.update(CX, 250, pop(t, a + .05), -2);
+    const scroll = (t - a) * 60;
+    at(trunk, CX + 180, 1150 + scroll % 90 + 0);
+    cl.set(t, 1);
+    cl.at(CX + 180, 620 + Math.sin(t * 5) * 6, 0);
+    forc.update(CX - 40, 470, pop(t, tFor - .2), -3);
+    st.update(CX - 40, 1000, t, tSan - .1, -6);
+    shock(t, tSan + .15, .3, .25);
+  };
+}, { swipe: GREEN });
+
+// ====== 7. AUCUN CHIFFRE OFFICIEL. Selon National Geographic, certaines années, des cueilleurs tombent. Et meurent.
+S(T.mort, T.comb, (cam, a) => {
+  const tChi = Wt('chiffre'), tNat = Wt('National'), tCer = Wt('certaines'), tTom = Wt('tombent'), tMeu = Wt('meurent');
+  bg(cam, '#E9E1D3');
+  const c1 = chip(cam, 'AUCUN CHIFFRE OFFICIEL', INK, CREAM, 50);
+  const src = chip(cam, 'SELON NATIONAL GEOGRAPHIC', YEL, INK, 42);
+  const head = title(cam, ['CERTAINES ANNÉES,', ['DES CUEILLEURS', RED], ['TOMBENT…', RED]], { size: 78, shadow: 0, sw: 11 });
+  const cone = el('g', {}, cam);
+  el('ellipse', { cx: 0, cy: 0, rx: 30, ry: 62, fill: CONE, stroke: INK, 'stroke-width': 6 }, cone);
+  const meu = title(cam, [['ET MEURENT.', INK]], { size: 96, shadow: 0 });
+  return t => {
+    c1.update(CX, 330, pop(t, tChi - .3) * (1 - p(t, tCer - .3, tCer - .1)), -2);
+    src.update(CX, 470, pop(t, tNat - .2) * (1 - p(t, tCer - .3, tCer - .1)), 2);
+    at(head, CX, 500, pop(t, tCer - .1, .35), -1);
+    const f = p(t, tTom - .1, tTom + .8, E.in);
+    at(cone, CX + 340, lerp(700, 1100, f), pop(t, tTom - .2, .2) * (1 - p(t, tTom + .8, tTom + .9)), f * 220);
+    at(meu, CX, 900, pop(t, tMeu - .1, .4));
+  };
+}, { swipe: RED });
+
+// ====== 8. COMBIEN ILS GAGNENT ? Selon un institut géorgien… environ 2 € pour un kilo de graines =========
+S(T.comb, T.kilo, (cam, a) => {
+  const tIns = Wt('institut'), tDeux = Wt('deux', 1, a), tKil = Wt('kilo', 1, a);
+  bg(cam);
+  const head = title(cam, ['COMBIEN', ['ILS GAGNENT ?', RED]], { size: 110, shadow: 0, sw: 12 });
+  const src = chip(cam, 'SELON UN INSTITUT ÉCONOMIQUE GÉORGIEN', INK, CREAM, 32);
+  const n = el('g', {}, cam), nb = bigNum(n, 240, RED); nb.set('≈ 2 €');
+  const bag = el('g', {}, cam); seedBag(bag, '1 KG');
+  const pour = chip(cam, 'POUR 1 KILO DE GRAINES', INK, CREAM, 44);
+  return t => {
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    src.update(CX, 470, pop(t, tIns - .3), 2);
+    at(n, CX, 660, pop(t, tDeux - .1, .35), -4);
+    at(bag, CX, 960, .8 * pop(t, tKil - .3, .35), 4);
+    pour.update(CX, 820, pop(t, tKil - .2), -2);
+    shock(t, tDeux + .1, .35, .35);
+  };
+}, { swipe: GREEN });
+
+// ====== 9. 1 KILO = JUSQU'À 5 000 SAPINS. En France, un Nordmann se vend plus de 30 € ====================
+S(T.kilo, T.bal, (cam, a) => {
+  const tSeul = Wt('seul'), tCinq = Wt('cinq'), tFra = Wt('France', 1, a), tTre = Wt('trente');
+  bg(cam);
+  const bag = el('g', {}, cam); seedBag(bag, '1 KG');
+  const arrow = el('path', { d: 'M0,-50 L0,50 M-30,20 L0,55 L30,20', fill: 'none', stroke: INK, 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cam);
+  const forest = el('g', {}, cam), trees = [];
+  for (let i = 0; i < 48; i++) { const g = el('g', {}, forest); fir(g, 110, 74, { tiers: 3 }); trees.push(g); }
+  const n = el('g', {}, cam), nb = bigNum(n, 140, GREEN);
+  const sub = chip(cam, 'SAPINS', INK, CREAM, 50);
+  const tag = el('g', {}, cam); priceTag(tag, '🇫🇷 NORDMANN', '+ DE 30 €');
+  return t => {
+    const kF = p(t, tFra - .4, tFra - .1), kB = p(t, tCinq - .5, tCinq - .2);
+    at(bag, CX, 330, .7 * pop(t, a + .05, .35) * (1 - kB));
+    at(arrow, CX, 540, pop(t, tSeul, .3) * (1 - kF));
+    trees.forEach((g, i) => { at(g, 140 + (i % 8) * 100, 720 + Math.floor(i / 8) * 75, pop(t, tCinq - .3 + i * .02, .25)); g.setAttribute('opacity', fmt(1 - kF * .75)); });
+    nb.set(Math.round(5000 * p(t, tCinq - .2, tCinq + .5, E.out)).toLocaleString('fr-FR').replace(/\s/g, ' '));
+    at(n, CX, 320, pop(t, tCinq - .2, .35), -3);
+    sub.update(CX, 450, pop(t, tCinq + .3), 2);
+    at(tag, CX + 40, 900, pop(t, tTre - .4, .35), -5);
+    shock(t, tTre + .1, .3, .2);
+  };
+}, { swipe: RED });
+
+// ====== 10. LA BALANCE : 2 € pour le cueilleur… ≈ 150 000 € de sapins dans les magasins ==================
+S(T.bal, T.dk, (cam, a) => {
+  const tCue = Wt('cueilleur'), t150 = Wt('150'), tMag = Wt('magasins');
+  bg(cam);
+  const l1 = chip(cam, 'LE CUEILLEUR', INK, CREAM, 40), l2 = chip(cam, 'LES MAGASINS', INK, CREAM, 40);
+  const bar1 = el('rect', { width: 260, fill: RED, stroke: INK, 'stroke-width': 7 }, cam);
+  const bar2 = el('rect', { width: 260, fill: GREEN, stroke: INK, 'stroke-width': 7 }, cam);
+  const v1 = el('g', {}, cam), n1 = bigNum(v1, 110, RED); n1.set('2 €');
+  const v2 = el('g', {}, cam), n2 = bigNum(v2, 80, GREEN);
+  const base = el('line', { x1: 140, x2: 900, y1: 1110, y2: 1110, stroke: INK, 'stroke-width': 10, 'stroke-linecap': 'round' }, cam);
+  const note = chip(cam, '1 KG DE GRAINES : ORDRE DE GRANDEUR', CREAM, INK, 28);
+  const cart = el('g', {}, cam); emoji(cart, '🛒', 100);
+  return t => {
+    const k1 = pop(t, a + .1, .35), k2 = p(t, t150 - .3, t150 + .8, E.out);
+    const x1 = 310, x2 = 730;
+    l1.update(x1, 250, k1, -2); l2.update(x2, 250, pop(t, t150 - .4), 2);
+    set(bar1, { x: x1 - 130, y: 1110 - 8, height: 8 }); bar1.setAttribute('opacity', k1);
+    const h2 = 540 * k2; set(bar2, { x: x2 - 130, y: 1110 - h2, height: Math.max(1, h2) });
+    at(v1, x1, 960, k1, -3);
+    n2.set('≈ ' + Math.round(150000 * k2).toLocaleString('fr-FR').replace(/\s/g, ' ') + ' €');
+    at(v2, 650, 1110 - h2 - 70, pop(t, t150 - .3, .35), -3);
+    note.update(CX, 370, pop(t, tMag - .2), 0);
+    at(cart, x2, 1110 - h2 + 90, pop(t, tMag, .3));
+    shock(t, t150 + .7, .3, .25);
+  };
+  function set(e, o) { for (const k in o) e.setAttribute(k, fmt(o[k])); }
+}, { swipe: GREEN });
+
+// ====== 11. ENTRE LES DEUX ? LE DANEMARK. 8 graines sur 10 y partent ; ils sèment, font pousser, revendent jusqu'en France
+S(T.dk, T.fair, (cam, a) => {
+  const tDk = Wt('Danemark'), tHuit = Wt('huit', 1, a), tSem = Wt('sèment'), tPou = Wt('pousser'), tRev = Wt('revendent'), tFra = Wt('France', 1, tRev);
+  bg(cam);
+  const head = title(cam, ['ENTRE LES DEUX ?'], { size: 90, shadow: 0 });
+  const flag = flagDK(cam);
+  const dk = chip(cam, 'LE DANEMARK', RED, CREAM, 60);
+  const huit = chip(cam, '8 GRAINES SUR 10 Y PARTENT', INK, CREAM, 42);
+  const steps = [['🇬🇪', 'GRAINE'], ['🌱', 'SEMÉE'], ['🌲', 'POUSSE'], ['🏠', 'FRANCE']].map(([e, l]) => {
+    const g = el('g', {}, cam); card(g, -95, -95, 190, 190, CREAM, 28, 8, 6); emoji(g, e, 100);
+    const c = txt(g, l, { size: 30 }); c.g.setAttribute('transform', 'translate(0,150)'); return g; });
+  const arr = [0, 1, 2].map(() => el('path', { d: 'M-22,0 L18,0 M4,-16 L22,0 L4,16', fill: 'none', stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, cam));
+  return t => {
+    const kS = p(t, tSem - .5, tSem - .2);
+    at(head, CX, 280, pop(t, a + .05, .35), -2);
+    at(flag, CX, 560, pop(t, tDk - .2, .35) * (1 - kS * .35), -3 + Math.sin(t * 3) * 2);
+    dk.update(CX, 760, pop(t, tDk), 2);
+    huit.update(CX, 880, pop(t, tHuit - .2) * (1 - kS), -2);
+    const ts = [tSem - .2, tSem + .2, tPou, tFra - .2];
+    steps.forEach((g, i) => at(g, 140 + i * 235, 950, pop(t, ts[i] - .1, .35)));
+    arr.forEach((g, i) => at(g, 257 + i * 235, 950, pop(t, ts[i + 1] - .2, .3)));
+    shock(t, tDk + .1, .3, .2);
+  };
+}, { swipe: RED });
+
+// ====== 12. UNE EXCEPTION : Fair Trees paie environ 4 fois plus, harnais et assurance ====================
+S(T.fair, T.orig, (cam, a) => {
+  const tExc = Wt('exception'), tFai = Wt('Fair'), tQua = Wt('quatre'), tHar = Wt('harnais', 1, tQua), tAss = Wt('assurance');
+  bg(cam);
+  const head = title(cam, ['UNE', ['EXCEPTION', GREEN]], { size: 110, shadow: 0, sw: 12 });
+  const name = chip(cam, 'FAIR TREES (DANEMARK)', GREEN, INK, 56);
+  const n = el('g', {}, cam), nb = bigNum(n, 150, GREEN); nb.set('× 4');
+  const pay = chip(cam, 'PAYÉS ENVIRON 4 FOIS PLUS', INK, CREAM, 42);
+  const h1 = chip(cam, '🦺 HARNAIS', CREAM, INK, 50), h2 = chip(cam, '✔ ASSURANCE', CREAM, INK, 50);
+  return t => {
+    at(head, CX, 300, pop(t, tExc - .4, .35), -2);
+    name.update(CX, 480, pop(t, tFai - .2), 2);
+    at(n, CX, 660, pop(t, tQua - .1, .35), -4);
+    pay.update(CX, 810, pop(t, tQua + .2), -2);
+    h1.update(CX, 950, pop(t, tHar - .2), -3);
+    h2.update(CX, 1080, pop(t, tAss - .2), 3);
+  };
+}, { swipe: GREEN });
+
+// ====== 13. PERSONNE NE TE DIT d'où vient sa graine… ni qui est monté la chercher ======================
+S(T.orig, T.cta, (cam, a) => {
+  const tAch = Wt('achètes'), tPer = Wt('personne'), tGra = Wt('graine', 1, a), tMon = Wt('monté');
+  bg(cam);
+  const tree = fir(cam, 520, 380, { tiers: 4 });
+  const tag = el('g', {}, cam); priceTag(tag, 'NORDMANN', '30 €');
+  const q = el('g', {}, cam);
+  card(q, -400, -95, 800, 190, CREAM, 30, 12, 8);
+  const q1 = txt(q, 'ORIGINE DE LA GRAINE :', { size: 44 }); q1.g.setAttribute('transform', 'translate(0,-18)');
+  const q2 = txt(q, '???', { size: 70, fill: RED, sw: 8 }); q2.g.setAttribute('transform', 'translate(0,58)');
+  const who = chip(cam, 'QUI EST MONTÉ LA CHERCHER ?', RED, CREAM, 44);
+  return t => {
+    at(tree.g, CX - 120, 1120, pop(t, a + .05, .35));
+    at(tag, CX + 220, 760, pop(t, tAch - .2, .35), 8 + Math.sin(t * 2) * 3);
+    at(q, CX, 340, pop(t, tPer - .1, .35), -2);
+    who.update(CX, 520, pop(t, tMon - .3), 2);
+    shock(t, tGra + .1, .3, .15);
+  };
+}, { swipe: RED });
+
+// ====== 14. FIN : ce soir, quand tu allumeras les guirlandes… tu y penseras ? ==========================
+S(T.cta, M.DUR, (cam, a) => {
+  const tGui = Wt('guirlandes'), tPen = Wt('penseras'), tEn = Wt('en', 1, tDis), tCm = Wt('commentaire');
+  bg(cam, NIGHT, false);
+  for (let i = 0; i < 30; i++) el('circle', { cx: fmt(hash(i + 3) * 960), cy: fmt(160 + hash(i + 70) * 700), r: fmt(2 + hash(i + 19) * 4), fill: CREAM, opacity: .6 }, cam);
+  const qb = el('g', {}, cam); card(qb, -420, -150, 840, 300, CREAM, 36, 12, 8);
+  const q = title(qb, ['CE SOIR, DEVANT', ['TON SAPIN…', RED], ['TU Y PENSERAS ?', RED]], { size: 70, shadow: 0, sw: 10 });
+  const tree = fir(cam, 470, 340, { deco: true, tiers: 4 });
+  const cl = climber(cam, .45);
+  const bub = el('g', {}, cam); emoji(bub, '💬', 140);
+  const cta = el('g', {}, cam);
+  card(cta, -420, -110, 840, 230, CREAM, 40, 14, 8);
+  const w1 = txt(cta, 'DIS-LE', { size: 84 }), w2 = txt(cta, 'EN', { size: 84 }), w3 = txt(cta, 'COMMENTAIRE', { size: 84, fill: GREEN, sw: 10 });
+  const wx = -(w1.w + w2.w + 34) / 2;
+  w1.g.setAttribute('transform', `translate(${fmt(wx + w1.w / 2)},-12)`); w2.g.setAttribute('transform', `translate(${fmt(wx + w1.w + 34 + w2.w / 2)},-12)`);
+  w3.g.setAttribute('transform', 'translate(-40,84)');
+  const point = el('g', {}, cta); emoji(point, '👇', 90);
+  return t => {
+    at(qb, CX, 340, pop(t, a + .05, .35), -2);
+    const kC = p(t, tDis - .4, tDis - .1);
+    tree.blink(t);
+    at(tree.g, CX + 40, 1000 - kC * 150, pop(t, a + .2, .35) * (1 - kC * .35));
+    cl.set(t, .2); cl.at(CX + 40 + 30, 1000 - kC * 150 - (470 - 90) * (1 - kC * .35), 0);
+    show(cl.g, t >= tPen - .2 && kC < .9);
+    cl.g.setAttribute('opacity', fmt(p(t, tPen - .2, tPen + .3) * (1 - kC)));
+    at(cta, CX, 1090, pop(t, tDis - .1, .35), -2);
+    at(bub, CX + 330, 820, pop(t, tDis - .3, .4) * (1 + .06 * Math.sin(t * 5)), Math.sin(t * 2.5) * 5);
+    w1.g.setAttribute('opacity', t >= tDis ? 1 : 0); w2.g.setAttribute('opacity', t >= tEn ? 1 : 0); w3.g.setAttribute('opacity', t >= tCm ? 1 : 0);
+    tf(point, w3.w / 2 + 50, 70 + Math.abs(Math.sin(t * 5)) * 14, pop(t, tCm + .2), 0);
+  };
+}, { swipe: GREEN });
+
+captions({ until: T.cta + .2 });
+Motion.selene({ env: window.ENV, mood: 'sad', pos: t => ({ x: 165, y: 1660, k: E.out(clamp((t - .1) / .5)) }) });
+start();
+})();
+</script>
+</body>
+</html>
