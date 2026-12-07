@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faux sapin ou vrai sapin : le verdict de Séléné</title>
+</head>
+<body>
+<!-- Vidéo TikTok « Ton faux sapin doit survivre à seize Noëls… » (charte : docs/MODELE.md), suite de sapin.html,
+     avec Séléné en bas à gauche (sujet du 7 décembre 2026, demandé par Benoit).
+     Voix-off : scripts/faux_sapin.txt → node tools/voix.mjs faux_sapin ; node tools/enveloppe.mjs faux_sapin
+     Chiffres et sources : en tête de scripts/faux_sapin.txt. Tout est dessiné (pas de photo). -->
+<script src="lib/motion.js"></script>
+<script src="assets/faux_sapin_words.js"></script>
+<script src="assets/faux_sapin_env.js"></script>
+<script src="lib/selene.js"></script>
+<script>
+(async () => {
+const { M, setup, start, S, Wt, captions, addShake, E, p, pop, lerp, clamp, fmt, el, show, tf, txt, title, card, chip, emoji, bg, hash } = Motion;
+await setup({
+  duration: 118.5,
+  words: window.WORDS,
+  audio: 'assets/voix_faux_sapin.mp3',
+  emojis: '🎄🌍🧑🇨🇳🏭🔥⛏️♻️🇩🇪☠️👑⚖️🌱🇫🇷💬👇✔📅',
+});
+const { W, H, CX } = M, { GREEN, RED, CREAM, INK, WHITE } = M.C;
+const YEL = '#FFD23F', BLUE = '#3498DB', GREY = '#B8B2A7', NIGHT = '#2C3E50', METAL = '#9AA5B1';
+const FIR = '#1E8449', FIR2 = '#27AE60', BARK = '#7B4A2A', BROWN = '#A0703C', DRY = '#B7950B';
+const PLA = '#16A085', PLA2 = '#48C9B0';   // vert « plastique », plus bleuté que le vrai sapin
+const starPath = Motion.starPath;
+
+// --- briques propres à cette vidéo ----------------------------------------------
+const at = (g, x, y, s = 1, r = 0) => tf(g, x, y, s, r);
+const hit = (t, t0, w = .3) => Math.max(0, 1 - Math.abs(t - t0) / w);
+const shock = (t, t0, w = .3, k = .25) => addShake(hit(t, t0, w) * k);
+const set = (e, o) => { for (const k in o) e.setAttribute(k, typeof o[k] === 'number' ? fmt(o[k]) : o[k]); };
+function stamp(parent, str, color = RED, size = 100) {
+  const g = el('g', {}, parent), inner = el('g', {}, g);
+  const t = txt(inner, str, { size, fill: color });
+  t.t.setAttribute('y', size * .36);
+  const w = t.w + size * .9, h = size * 1.5;
+  inner.insertBefore(el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 22, fill: CREAM, stroke: color, 'stroke-width': 14 }), t.g);
+  inner.insertBefore(el('rect', { x: -w / 2 + 12, y: -h / 2 + 12, width: w, height: h, rx: 22, fill: INK }), inner.firstChild);
+  return { g, update(x, y, t, t0, r = -6) { const k = clamp((t - t0) / .25); show(g, t >= t0); tf(g, x, y, 1, r); tf(inner, 0, 0, lerp(2.2, 1, E.out(k))); g.setAttribute('opacity', fmt(Math.min(1, k * 2))); } };
+}
+function bigNum(parent, size, fill = RED) {
+  const t = el('text', { 'text-anchor': 'middle', 'font-size': size, y: size * .36, fill, stroke: INK, 'stroke-width': size * .09, 'paint-order': 'stroke', 'stroke-linejoin': 'round' }, parent);
+  return { t, set(s) { t.textContent = s; }, fill(c) { t.setAttribute('fill', c); } };
+}
+// Sapin dessiné : origine au pied, hauteur h, largeur w.
+// o.deco : guirlandes, boules et étoile ; o.fake : sapin en plastique (vert bleuté, pied en croix en métal) ;
+// o.colors : [c1, c2] pour forcer les couleurs (sapin qui sèche).
+function fir(parent, h = 600, w = 380, o = {}) {
+  const g = el('g', {}, parent);
+  const trunk = h * .1, tiers = o.tiers || 4;
+  const [c1, c2] = o.colors || (o.fake ? [PLA, PLA2] : [FIR, FIR2]);
+  if (o.fake) {
+    el('path', { d: `M${fmt(-w * .32)},0 L0,${fmt(-trunk * .7)} L${fmt(w * .32)},0`, fill: 'none', stroke: INK, 'stroke-width': 16, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    el('path', { d: `M${fmt(-w * .32)},0 L0,${fmt(-trunk * .7)} L${fmt(w * .32)},0`, fill: 'none', stroke: METAL, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    el('rect', { x: -w * .025, y: -trunk - 4, width: w * .05, height: trunk + 4, fill: METAL, stroke: INK, 'stroke-width': 5 }, g);
+  } else el('rect', { x: -w * .06, y: -trunk - 4, width: w * .12, height: trunk + 4, fill: BARK, stroke: INK, 'stroke-width': 6 }, g);
+  const top = -h, base = -trunk, th = (base - top) / tiers;
+  const lights = [], tierEls = [];
+  for (let i = tiers - 1; i >= 0; i--) {
+    const y0 = top + i * th * .82, y1 = top + (i + 1) * th + (i === tiers - 1 ? 0 : th * .1);
+    const hw = w / 2 * (.35 + .65 * (i + 1) / tiers);
+    const d = o.fake
+      ? `M0,${fmt(y0)} L${fmt(hw)},${fmt(y1)} L${fmt(hw * .6)},${fmt(y1 - th * .08)} L${fmt(hw * .3)},${fmt(y1)} L0,${fmt(y1 - th * .08)} L${fmt(-hw * .3)},${fmt(y1)} L${fmt(-hw * .6)},${fmt(y1 - th * .08)} L${fmt(-hw)},${fmt(y1)} Z`
+      : `M0,${fmt(y0)} L${fmt(hw)},${fmt(y1)} Q0,${fmt(y1 + th * .12)} ${fmt(-hw)},${fmt(y1)} Z`;
+    tierEls.push(el('path', { d, fill: i % 2 ? c1 : c2, stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, g));
+    if (o.deco) {
+      el('path', { d: `M${fmt(-hw * .8)},${fmt(y1 - th * .35)} Q0,${fmt(y1 - th * .05)} ${fmt(hw * .7)},${fmt(y1 - th * .45)}`, fill: 'none', stroke: YEL, 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+      for (let j = 0; j < 3; j++) {
+        const x = lerp(-hw * .6, hw * .6, (j + .5) / 3) + (hash(i * 7 + j) - .5) * 30, y = y1 - th * (.15 + .25 * hash(i * 3 + j));
+        lights.push(el('circle', { cx: fmt(x), cy: fmt(y), r: fmt(w * .03), fill: [RED, YEL, BLUE][(i + j) % 3], stroke: INK, 'stroke-width': 4 }, g));
+      }
+    }
+  }
+  if (o.deco) el('path', { d: starPath(w * .1, w * .045), transform: `translate(0,${fmt(top - w * .02)})`, fill: YEL, stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, g);
+  return { g, tiers: tierEls, blink(t) { lights.forEach((l, i) => l.setAttribute('opacity', (Math.sin(t * 4 + i * 1.7) > -.3) ? 1 : .35)); },
+    tint(k, a, b) { tierEls.forEach((e, i) => e.setAttribute('fill', k > .5 ? (i % 2 ? a : b) : (i % 2 ? c2 : c1))); } };
+}
+// Petit grimpeur (rappel de la vidéo d'hier).
+function climber(parent, s = 1) {
+  const g = el('g', {}, parent), st = { stroke: INK, 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' };
+  const armL = el('path', st, g), armR = el('path', st, g), legL = el('path', st, g), legR = el('path', st, g);
+  el('rect', { x: -14, y: 36, width: 28, height: 78, rx: 12, fill: RED, stroke: INK, 'stroke-width': 6 }, g);
+  el('circle', { cx: 0, cy: 18, r: 20, fill: '#E0B48A', stroke: INK, 'stroke-width': 6 }, g);
+  el('path', { d: 'M-20,12 Q0,-12 20,12 Z', fill: NIGHT, stroke: INK, 'stroke-width': 5 }, g);
+  return { g, set(t, k = 1) {
+    const a = Math.sin(t * 5) * k, b = Math.sin(t * 5 + Math.PI) * k;
+    armL.setAttribute('d', `M-6,46 L-30,${fmt(10 + a * 18)} L-18,${fmt(-24 + a * 22)}`);
+    armR.setAttribute('d', `M6,46 L30,${fmt(10 + b * 18)} L18,${fmt(-24 + b * 22)}`);
+    legL.setAttribute('d', `M-8,110 L-34,${fmt(140 + b * 14)} L-22,${fmt(176 + b * 10)}`);
+    legR.setAttribute('d', `M8,110 L34,${fmt(140 + a * 14)} L22,${fmt(176 + a * 10)}`);
+  }, at(x, y, r = 0) { g.setAttribute('transform', `translate(${fmt(x)},${fmt(y)}) rotate(${fmt(r)}) scale(${s})`); } };
+}
+// Poubelle (origine au pied, ≈ 300 × 300), le couvercle se soulève avec lid(k).
+function bin(parent, w = 300, h = 300) {
+  const g = el('g', {}, parent);
+  const body = `M${-w / 2},${-h} L${w / 2},${-h} L${w * .4},0 L${-w * .4},0 Z`;
+  el('path', { d: body, fill: INK, transform: 'translate(12,12)' }, g);
+  const back = el('g', {}, g);      // ce qui entre dans la poubelle se place ici (dessiné derrière la face avant)
+  el('path', { d: body, fill: '#7F8C8D', stroke: INK, 'stroke-width': 8, 'stroke-linejoin': 'round' }, g);
+  for (let i = -1; i <= 1; i++) el('line', { x1: i * w * .2, y1: -h + 40, x2: i * w * .16, y2: -30, stroke: INK, 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .5 }, g);
+  const lid = el('g', {}, g);
+  el('rect', { x: -w / 2 - 20, y: -24, width: w + 40, height: 30, rx: 10, fill: '#95A5A6', stroke: INK, 'stroke-width': 7 }, lid);
+  el('rect', { x: -40, y: -50, width: 80, height: 28, rx: 10, fill: '#95A5A6', stroke: INK, 'stroke-width': 7 }, lid);
+  return { g, back, lid(k) { lid.setAttribute('transform', `translate(${fmt(w / 2 + 20)},${fmt(-h)}) rotate(${fmt(-110 * k)}) translate(${fmt(-w / 2 - 20)},0)`); } };
+}
+// Pot de fleurs en terre (origine au haut du pot, ≈ 260 × 200).
+function pot(parent) {
+  const g = el('g', {}, parent);
+  el('path', { d: 'M-120,0 L120,0 L95,200 L-95,200 Z', fill: INK, transform: 'translate(10,10)' }, g);
+  el('path', { d: 'M-120,0 L120,0 L95,200 L-95,200 Z', fill: '#D35400', stroke: INK, 'stroke-width': 8, 'stroke-linejoin': 'round' }, g);
+  el('rect', { x: -135, y: -20, width: 270, height: 50, rx: 10, fill: '#E67E22', stroke: INK, 'stroke-width': 8 }, g);
+  return g;
+}
+function bubbleText(parent, lines, fill = WHITE, size = 54, w = 620, h = 190) {
+  const g = el('g', {}, parent);
+  const d = (dx, dy) => `M${-w / 2 + dx},${-h / 2 + dy} h${w} v${h} h${-w * .62} l-50,56 l8,-56 h${-w * .38 - 8} Z`;
+  el('path', { d: d(10, 10), fill: INK }, g);
+  el('path', { d: d(0, 0), fill, stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, g);
+  title(g, lines, { size, shadow: 0, sw: 8 });
+  return g;
+}
+
+// --- débuts de scène, calés sur la voix ------------------------------------------
+const tYiwu = Wt('Yiwu');
+const T = {
+  hier: Wt('Hier') - .2, juge: Wt('juger') - .5, plup: Wt('plupart') - .35, selon: Wt('Selon') - .2,
+  pvc: Wt('Ton', 1, tYiwu + 3) - .2, comp: Wt('compenser') - .5, bonus: Wt('Bonus') - .15,
+  donc: Wt('Donc', 1, Wt('Bonus')) - .2, alle: Wt('Allemagne') - .45, piege: Wt('piège') - .6,
+  pot: Wt('Et', 1, Wt('collecte')) - .15, verd: Wt('verdict') - .6, conseil: Wt('Tu', 1, Wt('déjà')) - .15,
+  cta: Wt('toi') - .4,
+};
+const tDis = Wt('Dis-le');
+
+// ====== 1. ACCROCHE : Ton faux sapin doit survivre à seize Noëls pour polluer moins qu'un vrai
+//        et en France on le garde à peine huit ans.
+//        Dès la 1re image : faux sapin décoré dans la nuit + compteur « NOËL N° 1 » qui défile jusqu'à 16,
+//        puis retombe à 8 : le sapin part à la poubelle, tampon « 8 ANS ».
+S(0, T.hier, (cam) => {
+  const tSei = Wt('seize'), tVrai = Wt('vrai'), tFra = Wt('France'), tGar = Wt('garde'), tHuit = Wt('huit');
+  bg(cam, NIGHT, false);
+  for (let i = 0; i < 40; i++) el('circle', { cx: fmt(hash(i) * 960), cy: fmt(160 + hash(i + 50) * 900), r: fmt(2 + hash(i + 9) * 4), fill: CREAM, opacity: .7 }, cam);
+  const hb = el('g', {}, cam); card(hb, -400, -120, 800, 240, CREAM, 34, 12, 8);
+  title(hb, ['TON', ['FAUX SAPIN', RED]], { size: 100, shadow: 0, sw: 12 });
+  const bn = bin(cam, 330, 300);
+  const tree = fir(bn.back, 560, 420, { deco: true, fake: true, tiers: 5 });
+  const front = el('g', {}, cam);      // sapin hors poubelle au début : on le déplace d'un calque à l'autre
+  // compteur
+  const ctr = el('g', {}, cam);
+  card(ctr, -120, -140, 240, 280, CREAM, 30, 10, 8);
+  const cl = txt(ctr, 'NOËL N°', { size: 40 }); cl.g.setAttribute('transform', 'translate(0,-80)');
+  const num = bigNum(ctr, 150, GREEN); num.t.setAttribute('transform', 'translate(0,40)');
+  const goal = chip(cam, '16 NOËLS POUR POLLUER MOINS', GREEN, INK, 42);
+  const fr = chip(cam, 'EN FRANCE', CREAM, INK, 46);
+  const st = stamp(cam, '8 ANS', RED, 110);
+  return t => {
+    at(hb, CX, 290, lerp(1.08, 1, p(t, 0, .3, E.out)), -2);
+    // compteur : 1 → 16 jusqu'à « seize », puis redescend à 8 sur « garde… huit »
+    const up = p(t, 0, tSei + .1, E.inOut), down = p(t, tGar - .2, tHuit, E.out);
+    const n = Math.max(1, Math.round(lerp(1, 16, up) - 8 * down));
+    num.set(String(n)); num.fill(down > .5 ? RED : GREEN);
+    at(ctr, 830, 660, 1 + hit(t, tSei + .1, .25) * .15, 4);
+    goal.update(CX, 470, pop(t, tSei - .05) * (1 - p(t, tFra - .4, tFra - .2)), -2);
+    fr.update(CX, 470, pop(t, tFra - .2), 2);
+    // le sapin tombe dans la poubelle qui arrive sous lui
+    const kB = pop(t, tHuit - .45, .3), kD = p(t, tHuit - .2, tHuit + .4, E.in);
+    const tx = CX - 120;
+    if (kD <= 0) { if (tree.g.parentNode !== front) front.appendChild(tree.g); at(tree.g, tx, 1150 + Math.sin(t * 1.5) * 2, lerp(1, 1.03, p(t, 0, 4)), Math.sin(t * 1.5) * 1.2); }
+    else { if (tree.g.parentNode !== bn.back) bn.back.appendChild(tree.g); at(tree.g, 0, lerp(-150, 120, kD), .72, lerp(0, 18, kD)); }
+    tree.blink(t);
+    bn.lid(1 - p(t, tHuit + .3, tHuit + .5));
+    at(bn.g, tx, 1160, kB);
+    show(bn.g, kB > 0);
+    st.update(CX - 60, 800, t, tHuit + .1, -8);
+    shock(t, tSei + .15, .3, .25);
+    shock(t, tHuit + .45, .35, .45);
+  };
+});
+
+// ====== 2. HIER : les cueilleurs qui risquent leur vie… beaucoup se sont dit « je prends un faux » =======
+S(T.hier, T.juge, (cam, a) => {
+  const tCue = Wt('cueilleurs'), tBea = Wt('beaucoup'), tBon = Wt('bon');
+  bg(cam);
+  const tag = chip(cam, 'HIER', INK, CREAM, 52);
+  const tree = fir(cam, 640, 380, { tiers: 5 });
+  const cl = climber(cam, .7);
+  const lab = chip(cam, 'LES CUEILLEURS DE GRAINES', RED, CREAM, 40);
+  const ppl = el('g', {}, cam);
+  for (let i = 0; i < 3; i++) { const g = el('g', {}, ppl); el('circle', { cx: (i - 1) * 110, cy: -150, r: 40, fill: '#E0B48A', stroke: INK, 'stroke-width': 6 }, g); el('path', { d: `M${(i - 1) * 110 - 50},-40 Q${(i - 1) * 110},-120 ${(i - 1) * 110 + 50},-40 Z`, fill: [BLUE, YEL, GREEN][i], stroke: INK, 'stroke-width': 6 }, g); }
+  const bub = el('g', {}, cam); bubbleText(bub, ['CETTE ANNÉE,', ['JE PRENDS UN FAUX !', RED]], WHITE, 48, 640, 180);
+  return t => {
+    tag.update(CX, 250, pop(t, a + .05), -2);
+    const kP = p(t, tBea - .4, tBea - .1);
+    at(tree.g, CX - 200 * kP, 1150, pop(t, a + .1, .35) * (1 - kP * .35));
+    cl.set(t, 1); cl.at(CX - 200 * kP + 30, 1150 - (640 - 120) * (1 - kP * .35), Math.sin(t * 3) * 4);
+    show(cl.g, kP < .95);
+    lab.update(CX, 400, pop(t, tCue - .3) * (1 - kP), 2);
+    at(ppl, CX + 150, 1150, pop(t, tBea - .1, .35));
+    at(bub, CX + 110, 560, pop(t, tBon - .3, .35), -3);
+  };
+}, { swipe: GREEN });
+
+// ====== 3. ON VA JUGER : faux ou vrai ? pour la planète… et pour les humains. Commençons par le faux. =======
+S(T.juge, T.plup, (cam, a) => {
+  const tFaux = Wt('Faux', 1, a), tVrai = Wt('vrai', 1, a), tPla = Wt('planète'), tHum = Wt('humains'), tCom = Wt('Commençons');
+  bg(cam);
+  const head = el('g', {}, cam); title(head, ['LE VERDICT', ['DE SÉLÉNÉ', RED]], { size: 96, shadow: 0, sw: 12 });
+  const sc = el('g', {}, cam); emoji(sc, '⚖️', 110);
+  const fk = fir(cam, 420, 300, { fake: true, tiers: 4 }), rl = fir(cam, 420, 300, { tiers: 4 });
+  const lF = chip(cam, 'FAUX', RED, CREAM, 56), lV = chip(cam, 'VRAI', GREEN, INK, 56);
+  const c1 = chip(cam, '🌍 LA PLANÈTE', CREAM, INK, 40), c2 = chip(cam, '🧑 LES HUMAINS', CREAM, INK, 40);
+  return t => {
+    const kC = p(t, tCom - .2, tCom + .2);
+    at(head, CX, 270, pop(t, a + .05, .35), -2);
+    at(sc, CX, 420, .8 * pop(t, a + .3, .35), Math.sin(t * 2) * 6);
+    at(fk.g, 290 + kC * 220, 1130, pop(t, tFaux - .2, .35) * (1 + kC * .2));
+    at(rl.g, 730, 1130, pop(t, tVrai - .2, .35) * (1 - kC));
+    lF.update(290 + kC * 220, 650, pop(t, tFaux - .1), -3);
+    lV.update(730, 650, pop(t, tVrai - .1) * (1 - kC), 3);
+    c1.update(290, 540, pop(t, tPla - .4) * (1 - kC), -2);
+    c2.update(730, 540, pop(t, tHum - .5) * (1 - kC), 2);
+    shock(t, tFaux, .25, .15);
+  };
+}, { swipe: RED });
+
+// ====== 4. LA PLUPART des sapins en plastique vendus en Occident sortent d'une seule ville chinoise : Yiwu ==
+S(T.plup, T.selon, (cam, a) => {
+  const tPla = Wt('plastique', 1, a), tSor = Wt('sortent'), tSeu = Wt('seule');
+  bg(cam);
+  const head = el('g', {}, cam); title(head, [['LA PLUPART', RED]], { size: 120, shadow: 0, sw: 12 });
+  const sub = chip(cam, 'DES SAPINS EN PLASTIQUE VENDUS EN OCCIDENT', INK, CREAM, 32);
+  const grid = [];
+  for (let i = 0; i < 12; i++) { const g = el('g', {}, cam); fir(g, 170, 120, { fake: true, tiers: 3 }); grid.push(g); }
+  const fac = el('g', {}, cam); emoji(fac, '🏭', 260);
+  const city = chip(cam, '🇨🇳 UNE SEULE VILLE CHINOISE', RED, CREAM, 46);
+  const yi = el('g', {}, cam), yn = bigNum(yi, 150, YEL); yn.set('YIWU');
+  return t => {
+    const kF = p(t, tSor - .3, tSor + .3, E.inOut);
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    sub.update(CX, 440, pop(t, tPla - .3), 2);
+    grid.forEach((g, i) => {
+      const x0 = 210 + (i % 4) * 200, y0 = 700 + Math.floor(i / 4) * 200;
+      at(g, lerp(x0, CX, kF), lerp(y0, 860, kF), pop(t, tPla - .1 + i * .04, .3) * (1 - kF));
+    });
+    at(fac, CX, 820, pop(t, tSor + .1, .35));
+    city.update(CX, 1010, pop(t, tSeu - .2), -2);
+    at(yi, CX, 620, pop(t, tSeu + .3, .35), -4);
+    show(sub.g, t < tSeu + .2);
+    shock(t, tSeu + .4, .3, .3);
+  };
+}, { swipe: GREEN });
+
+// ====== 5. SELON LE GUARDIAN : 12 h par jour, 6 jours sur 7, moins d'un euro de l'heure ==================
+S(T.selon, T.pvc, (cam, a) => {
+  const tEnq = Wt('enquête'), tDou = Wt('douze'), tSix = Wt('six'), tMoi = Wt('moins', 1, a);
+  bg(cam);
+  const hdr = chip(cam, '🇨🇳 À YIWU', RED, CREAM, 52);
+  const src = chip(cam, "SELON UNE ENQUÊTE DU GUARDIAN (2014)", INK, CREAM, 34);
+  const clk = el('g', {}, cam);
+  el('circle', { r: 150, fill: INK, transform: 'translate(12,12)' }, clk);
+  el('circle', { r: 150, fill: CREAM, stroke: INK, 'stroke-width': 9 }, clk);
+  for (let i = 0; i < 12; i++) el('line', { x1: 0, y1: -125, x2: 0, y2: -105, stroke: INK, 'stroke-width': 8, 'stroke-linecap': 'round', transform: `rotate(${i * 30})` }, clk);
+  const hand = el('line', { x1: 0, y1: 0, x2: 0, y2: -110, stroke: RED, 'stroke-width': 10, 'stroke-linecap': 'round' }, clk);
+  const hand2 = el('line', { x1: 0, y1: 0, x2: 0, y2: -75, stroke: INK, 'stroke-width': 12, 'stroke-linecap': 'round' }, clk);
+  const h12 = chip(cam, '12 H PAR JOUR', INK, CREAM, 52);
+  const j6 = chip(cam, '6 JOURS SUR 7', INK, CREAM, 52);
+  const pay = el('g', {}, cam), pn = bigNum(pay, 105, RED); pn.set('< 1 € / HEURE');
+  return t => {
+    hdr.update(CX, 250, pop(t, a + .05), -2);
+    src.update(CX, 380, pop(t, tEnq - .3), 2);
+    at(clk, 290, 640, pop(t, tDou - .4, .35));
+    hand.setAttribute('transform', `rotate(${fmt(t * 360)})`); hand2.setAttribute('transform', `rotate(${fmt(t * 30)})`);
+    h12.update(720, 580, pop(t, tDou - .1), -3);
+    j6.update(720, 720, pop(t, tSix - .1), 3);
+    at(pay, CX, 960, pop(t, tMoi - .15, .35), -3);
+    shock(t, tMoi + .05, .3, .3);
+  };
+}, { swipe: RED });
+
+// ====== 6. PVC COLLÉ SUR DU MÉTAL : impossible de séparer, donc de recycler. Il finit enterré… ou brûlé. =====
+S(T.pvc, T.comp, (cam, a) => {
+  const tPvc = Wt('PVC'), tMet = Wt('métal'), tImp = Wt('Impossible'), tDon = Wt('Donc'), tFin = Wt('finit');
+  bg(cam);
+  const head = el('g', {}, cam); title(head, ['PLASTIQUE', ['+ MÉTAL', RED]], { size: 100, shadow: 0, sw: 12 });
+  // une branche : tige en métal + aiguilles en PVC
+  const br = el('g', {}, cam);
+  el('rect', { x: -330, y: -12, width: 660, height: 24, rx: 12, fill: METAL, stroke: INK, 'stroke-width': 7 }, br);
+  for (let i = 0; i < 22; i++) { const x = -300 + i * 28; el('path', { d: `M${x},0 l-18,${i % 2 ? -70 : 70}`, stroke: INK, 'stroke-width': 13, 'stroke-linecap': 'round' }, br); el('path', { d: `M${x},0 l-18,${i % 2 ? -70 : 70}`, stroke: PLA2, 'stroke-width': 7, 'stroke-linecap': 'round' }, br); }
+  const lP = chip(cam, 'PVC', PLA2, INK, 44), lM = chip(cam, 'MÉTAL', METAL, INK, 44);
+  const st = stamp(cam, 'INSÉPARABLES', RED, 70);
+  const rec = el('g', {}, cam); emoji(rec, '♻️', 170);
+  el('line', { x1: -110, y1: -110, x2: 110, y2: 110, stroke: RED, 'stroke-width': 26, 'stroke-linecap': 'round' }, rec);
+  const nrec = chip(cam, 'PAS RECYCLABLE', RED, CREAM, 50);
+  const e1 = chip(cam, '⛏️ ENTERRÉ…', INK, CREAM, 48), e2 = chip(cam, '🔥 OU BRÛLÉ', RED, CREAM, 48);
+  return t => {
+    const kD = p(t, tDon - .4, tDon - .1), kF = p(t, tFin - .4, tFin - .1);
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    at(br, CX, 600, pop(t, tPvc - .3, .35) * (1 - kD * .25), -4 + Math.sin(t * 2) * 2);
+    lP.update(CX - 180, 470, pop(t, tPvc - .1) * (1 - kD), -4);
+    lM.update(CX + 200, 730, pop(t, tMet - .2) * (1 - kD), 4);
+    st.update(CX, 860, t, tImp - .1, -5); show(st.g, t >= tImp - .1 && kD < 1);
+    at(rec, CX - 200, 860, pop(t, tDon, .35) * (1 - kF));
+    nrec.update(CX + 150, 860, pop(t, tDon + .2) * (1 - kF), 3);
+    e1.update(CX - 120, 840, pop(t, tFin - .1), -3);
+    e2.update(CX + 140, 1000, pop(t, tFin + .4), 3);
+    shock(t, tImp + .1, .3, .25);
+  };
+}, { swipe: GREEN });
+
+// ====== 7. IL FAUDRAIT LE GARDER 16 ANS. Selon l'ADEME, on le garde en moyenne 8 ans ======================
+S(T.comp, T.bonus, (cam, a) => {
+  const tSei = Wt('seize', 1, a), tAde = Wt("l'ADEME"), tHuit = Wt('huit', 1, a);
+  bg(cam);
+  const head = el('g', {}, cam); title(head, ['POUR COMPENSER', ['SA FABRICATION', RED]], { size: 74, shadow: 0, sw: 10 });
+  const boxes = [];
+  for (let i = 0; i < 16; i++) {
+    const g = el('g', {}, cam), r = el('rect', { x: -78, y: -70, width: 156, height: 140, rx: 20, fill: CREAM, stroke: INK, 'stroke-width': 7 }, g);
+    const n = txt(g, String(i + 1), { size: 56 }); n.g.setAttribute('transform', 'translate(0,20)');
+    const x = el('path', { d: 'M-50,-45 L50,45 M50,-45 L-50,45', stroke: RED, 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
+    boxes.push({ g, r, x });
+  }
+  const need = chip(cam, 'IL FAUDRAIT 16 ANS', GREEN, INK, 50);
+  const real = chip(cam, "EN MOYENNE : 8 ANS (ADEME)", RED, CREAM, 46);
+  const yr = chip(cam, 'ANNÉES', INK, CREAM, 36);
+  return t => {
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    yr.update(CX, 440, pop(t, a + .3), 2);
+    const kR = p(t, tAde - .1, tHuit + .2);
+    boxes.forEach((b, i) => {
+      at(b.g, 225 + (i % 4) * 190, 560 + Math.floor(i / 4) * 150, pop(t, a + .4 + i * .08, .3));
+      const filled = t >= tSei - .3 + i * .03;
+      b.r.setAttribute('fill', i >= 8 && kR > (i - 8) / 8 ? GREY : (filled ? GREEN : CREAM));
+      show(b.x, i >= 8 && kR > (i - 8) / 8);
+    });
+    need.update(CX, 1140, pop(t, tSei - .1) * (1 - p(t, tAde - .4, tAde - .2)), -2);
+    real.update(CX, 1140, pop(t, tAde - .2), 2);
+    shock(t, tHuit + .1, .3, .25);
+  };
+}, { swipe: RED });
+
+// ====== 8. BONUS : de la poussière de plomb sur certains vieux sapins en plastique =========================
+S(T.bonus, T.donc, (cam, a) => {
+  const tChe = Wt('chercheurs'), tPou = Wt('poussière'), tPlo = Wt('plomb'), tVie = Wt('vieux');
+  bg(cam);
+  const b = chip(cam, 'BONUS', YEL, INK, 60);
+  const src = chip(cam, 'SELON DES CHERCHEURS AMÉRICAINS', INK, CREAM, 38);
+  const tree = fir(cam, 500, 380, { fake: true, tiers: 5, colors: ['#7E9C8F', '#94B3A5'] });
+  const dust = []; for (let i = 0; i < 26; i++) dust.push(el('circle', { r: fmt(5 + hash(i + 3) * 7), fill: '#5D6D7E', opacity: .75 }, cam));
+  const tile = el('g', {}, cam);
+  card(tile, -120, -140, 240, 280, '#D5D8DC', 18, 12, 8);
+  const z = txt(tile, '82', { size: 40 }); z.g.setAttribute('transform', 'translate(-70,-90)');
+  const s1 = txt(tile, 'Pb', { size: 130, weight: 800 }); s1.g.setAttribute('transform', 'translate(0,40)');
+  const s2 = txt(tile, 'PLOMB', { size: 40 }); s2.g.setAttribute('transform', 'translate(0,110)');
+  const old = chip(cam, 'CERTAINS VIEUX SAPINS EN PLASTIQUE', RED, CREAM, 36);
+  return t => {
+    b.update(CX, 250, pop(t, a + .05), -3);
+    src.update(CX, 390, pop(t, tChe - .3), 2);
+    const tx = CX - 150;
+    at(tree.g, tx, 1130, pop(t, a + .2, .35));
+    const kd = p(t, tPou - .3, tPou + .2);
+    dust.forEach((d, i) => { const ph = (t * .5 + hash(i)) % 1; set(d, { cx: tx + (hash(i + 40) - .5) * 360, cy: 620 + ph * 500 }); d.setAttribute('opacity', fmt(kd * .75 * (1 - ph))); });
+    at(tile, 790, 760, pop(t, tPlo - .15, .35), 5);
+    old.update(CX, 520, pop(t, tVie - .3), -2);
+    shock(t, tPlo + .05, .3, .25);
+  };
+}, { swipe: GREEN });
+
+// ====== 9. DONC LE VRAI GAGNE ? Pas si vite. ===========================================================
+S(T.donc, T.alle, (cam, a) => {
+  const tGag = Wt('gagne'), tPas = Wt('Pas', 1, a);
+  bg(cam);
+  const head = el('g', {}, cam); title(head, ['DONC LE VRAI', ['GAGNE ?', GREEN]], { size: 100, shadow: 0, sw: 12 });
+  const tree = fir(cam, 600, 420, { tiers: 5 });
+  const cr = el('g', {}, cam); emoji(cr, '👑', 150);
+  const st = stamp(cam, 'PAS SI VITE', RED, 90);
+  return t => {
+    at(head, CX, 300, pop(t, a + .05, .35), -2);
+    at(tree.g, CX, 1150, pop(t, a + .15, .35));
+    const f = p(t, tPas - .1, tPas + .5, E.in);
+    at(cr, CX + f * 260, lerp(500, 1080, f), pop(t, tGag - .2, .35), f * 160);
+    st.update(CX, 800, t, tPas - .2, -7);
+    shock(t, tPas, .3, .35);
+  };
+}, { swipe: RED });
+
+// ====== 10. EN ALLEMAGNE, un test : + de 2 sapins sur 3 avec des pesticides, certains interdits en Europe =====
+S(T.alle, T.piege, (cam, a) => {
+  const tTes = Wt('testé'), tDeux = Wt('deux', 1, a), tPes = Wt('pesticides'), tInt = Wt('interdits');
+  bg(cam);
+  const hdr = chip(cam, '🇩🇪 UNE ASSOCIATION A TESTÉ (2023)', INK, CREAM, 42);
+  const trees = [0, 1, 2].map(() => fir(cam, 340, 240, { tiers: 4 }));
+  const skulls = [0, 1].map(() => { const g = el('g', {}, cam); emoji(g, '☠️', 110); return g; });
+  const n = el('g', {}, cam), nb = bigNum(n, 115, RED); nb.set('+ DE 2 SUR 3');
+  const sub = chip(cam, 'AVEC DES PESTICIDES', RED, CREAM, 50);
+  const st = stamp(cam, 'CERTAINS INTERDITS EN EUROPE', RED, 46);
+  return t => {
+    hdr.update(CX, 250, pop(t, a + .05), -2);
+    trees.forEach((tr, i) => {
+      at(tr.g, 230 + i * 280, 1080, pop(t, a + .3 + i * .1, .35));
+      if (i < 2) tr.tint(p(t, tPes - .3, tPes), '#7D8C3C', '#95A548');
+    });
+    skulls.forEach((g, i) => at(g, 230 + i * 280, 680, pop(t, tPes - .2 + i * .12, .35), Math.sin(t * 3 + i) * 6));
+    at(n, CX, 410, pop(t, tDeux - .2, .35), -3);
+    sub.update(CX, 545, pop(t, tPes - .3), 2);
+    st.update(CX, 1145, t, tInt - .2, -3);
+    shock(t, tDeux, .3, .25);
+  };
+}, { swipe: GREEN });
+
+// ====== 11. LE PIÈGE DE JANVIER : à la poubelle, il pourrit en décharge, méthane… 4 fois plus de CO2 qu'au broyage =====
+S(T.piege, T.pot, (cam, a) => {
+  const tJan = Wt('janvier'), tPour = Wt('pourrit'), tPou = Wt('poubelle'), tDec = Wt('décharge'), tMet = Wt('méthane'), tRes = Wt('Résultat'),
+        tQua = Wt('quatre', 1, a), tBro = Wt('broyé');
+  bg(cam);
+  const cal = el('g', {}, cam);
+  card(cal, -230, -90, 460, 180, CREAM, 24, 10, 8);
+  el('rect', { x: -230, y: -90, width: 460, height: 60, rx: 0, fill: RED, stroke: INK, 'stroke-width': 7 }, cal);
+  const c1 = txt(cal, 'LE PIÈGE', { size: 38, fill: CREAM }); c1.g.setAttribute('transform', 'translate(0,-46)');
+  const c2 = txt(cal, 'JANVIER', { size: 74 }); c2.g.setAttribute('transform', 'translate(0,52)');
+  const scene = el('g', {}, cam);
+  const ground = el('path', { d: 'M-420,0 Q-200,-60 0,-40 Q220,-20 420,-70 L420,160 L-420,160 Z', fill: BROWN, stroke: INK, 'stroke-width': 8 }, scene);
+  const bn = bin(scene, 260, 250);
+  const tree = fir(bn.back, 420, 260, { tiers: 4 });
+  const cloud = el('g', {}, cam);
+  [[-90, 0, 90], [0, -40, 110], [100, 0, 90], [0, 30, 100]].forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, fill: '#A9B388', stroke: INK, 'stroke-width': 7 }, cloud));
+  [[-90, 0, 84], [0, -40, 104], [100, 0, 84], [0, 30, 94]].forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, fill: '#A9B388' }, cloud));
+  const ct = txt(cloud, 'MÉTHANE', { size: 54 }); ct.g.setAttribute('transform', 'translate(0,20)');
+  const lD = chip(cam, 'EN DÉCHARGE', INK, CREAM, 44);
+  // barres : décharge 16 kg / broyé 3,5 kg (Carbon Trust)
+  const base = el('line', { x1: 180, x2: 880, y1: 1080, y2: 1080, stroke: INK, 'stroke-width': 10, 'stroke-linecap': 'round' }, cam);
+  const b1 = el('rect', { width: 220, fill: RED, stroke: INK, 'stroke-width': 7 }, cam), b2 = el('rect', { width: 220, fill: GREEN, stroke: INK, 'stroke-width': 7 }, cam);
+  const v1 = chip(cam, '16 KG CO2', RED, CREAM, 40), v2 = chip(cam, '3,5 KG', GREEN, INK, 40);
+  const l1 = chip(cam, 'À LA POUBELLE', INK, CREAM, 34), l2 = chip(cam, 'BROYÉ', INK, CREAM, 34);
+  const x4 = el('g', {}, cam), xn = bigNum(x4, 150, RED); xn.set('× 4');
+  return t => {
+    const kR = p(t, tRes - .4, tRes - .1);
+    at(cal, CX, 300, pop(t, tJan - .4, .35) * (1 - kR), -3);
+    // poubelle + sapin qui y tombe
+    const kIn = p(t, tPou - .3, tPou + .3, E.in);
+    at(tree.g, 0, lerp(-250, -40, kIn), .8, lerp(-25, 8, kIn));
+    bn.lid(1 - p(t, tPou + .35, tPou + .55));
+    at(scene, CX, 960, pop(t, a + .1, .35) * (1 - kR));
+    ground.setAttribute('opacity', fmt(p(t, tDec - .3, tDec)));
+    lD.update(CX + 250, 1060, pop(t, tDec - .2) * (1 - kR), 3);
+    at(cloud, CX + 150, lerp(640, 540, p(t, tPour, tPour + 3)), pop(t, tPour - .1, .4) * (1 - kR), Math.sin(t * 2) * 3);
+    // barres
+    const k1 = p(t, tRes, tRes + .8, E.out), k2 = p(t, tBro - .3, tBro + .2, E.out), sc = 32;
+    const x1 = 360, x2 = 700;
+    show(base, kR > 0); base.setAttribute('opacity', fmt(kR));
+    set(b1, { x: x1 - 110, y: 1080 - 16 * sc * k1, height: Math.max(1, 16 * sc * k1) }); show(b1, k1 > 0);
+    set(b2, { x: x2 - 110, y: 1080 - 3.5 * sc * k2, height: Math.max(1, 3.5 * sc * k2) }); show(b2, k2 > 0);
+    v1.update(x1, 1080 - 16 * sc - 60, pop(t, tRes + .7), -2);
+    v2.update(x2, 1080 - 3.5 * sc - 60, pop(t, tBro), 2);
+    l1.update(x1, 1140, pop(t, tRes - .1), -2);
+    l2.update(x2, 1140, pop(t, tBro - .2), 2);
+    at(x4, x2, 520, pop(t, tQua - .1, .35), -5);
+    shock(t, tQua, .3, .3);
+  };
+}, { swipe: RED });
+
+// ====== 12. LE SAPIN EN POT ? « Adopte un sapin » arrêté : « Nos sapins en pot ne sont pas repartis. » =======
+S(T.pot, T.verd, (cam, a) => {
+  const tPot = Wt('pot', 1, a), tRep = Wt('replante'), tArr = Wt('arrêté'), tAdo = Wt('Adopte'), tExp = Wt('explication'), tPas = Wt('pas', 1, tExp), tRpt = Wt('repartis');
+  bg(cam);
+  const head = el('g', {}, cam); title(head, ['ET LE SAPIN', ['EN POT ?', GREEN]], { size: 96, shadow: 0, sw: 12 });
+  const tr = el('g', {}, cam);
+  const tree = fir(tr, 420, 300, { tiers: 4 });
+  const pt = pot(tr);
+  const rp = chip(cam, 'REPLANTÉ APRÈS NOËL', GREEN, INK, 40);
+  const op = chip(cam, '« ADOPTE UN SAPIN »', CREAM, INK, 46);
+  const st = stamp(cam, 'ARRÊTÉ', RED, 70);
+  const q = el('g', {}, cam);
+  card(q, -420, -120, 840, 240, CREAM, 30, 12, 8);
+  title(q, ['« NOS SAPINS EN POT', ['NE SONT PAS REPARTIS »', RED]], { size: 50, shadow: 0, sw: 8 });
+  return t => {
+    const kQ = p(t, tExp - .4, tExp - .1), kDry = p(t, tPas - .2, tRpt + .3);
+    at(head, CX, 300, pop(t, a + .05, .35) * (1 - kQ), -2);
+    at(q, CX, 330, pop(t, tExp - .1, .35), -2);
+    at(tr, CX + 220, 930, pop(t, tPot - .3, .35) * .9, kDry * 14);
+    at(tree.g, 0, -10, 1);
+    tree.tint(kDry, DRY, BROWN);
+    rp.update(CX + 100, 1150, pop(t, tRep - .2) * (1 - p(t, tArr - .4, tArr - .2)), -2);
+    op.update(CX - 150, 600, pop(t, tAdo - .3), 3);
+    st.update(CX - 150, 750, t, tAdo + .4, -8);
+    show(st.g, t >= tAdo + .4);
+  };
+}, { swipe: GREEN });
+
+// ====== 13. MON VERDICT : le sapin le plus écolo… c'est celui que tu as déjà ============================
+S(T.verd, T.conseil, (cam, a) => {
+  const tEco = Wt('écolo'), tCel = Wt('celui');
+  bg(cam, NIGHT, false);
+  for (let i = 0; i < 30; i++) el('circle', { cx: fmt(hash(i + 3) * 960), cy: fmt(160 + hash(i + 70) * 900), r: fmt(2 + hash(i + 19) * 4), fill: CREAM, opacity: .6 }, cam);
+  const sc = el('g', {}, cam); emoji(sc, '⚖️', 150);
+  const head = chip(cam, 'MON VERDICT', YEL, INK, 64);
+  const c = el('g', {}, cam); card(c, -420, -120, 840, 240, CREAM, 34, 12, 8);
+  title(c, ['LE SAPIN', ['LE PLUS ÉCOLO…', GREEN]], { size: 76, shadow: 0, sw: 10 });
+  const st = stamp(cam, "CELUI QUE TU AS DÉJÀ", GREEN, 56);
+  return t => {
+    at(sc, CX, 330, pop(t, a + .05, .35), Math.sin(t * 2) * 8);
+    head.update(CX, 480, pop(t, a + .2), -3);
+    at(c, CX, 720, pop(t, tEco - .5, .35), -2);
+    st.update(CX, 980, t, tCel - .1, -4);
+    shock(t, tCel + .1, .3, .3);
+  };
+}, { swipe: RED });
+
+// ====== 14. CONSEILS : faux → garde-le longtemps ; vrai → français, bio, Fair Trees, point de collecte =====
+S(T.conseil, T.cta, (cam, a) => {
+  const tGar = Wt('Garde-le'), tAch = Wt('achètes'), tFra = Wt('français'), tBio = Wt('bio'), tFai = Wt('Fair'), tCol = Wt('janvier', 1, a);
+  bg(cam);
+  const hdr = chip(cam, 'LE PLUS ÉCOLO : CELUI QUE TU AS DÉJÀ', GREEN, INK, 34);
+  const cF = el('g', {}, cam); card(cF, -430, -110, 860, 220, CREAM, 30, 10, 7);
+  const fk = el('g', {}, cF); fir(fk, 170, 120, { fake: true, tiers: 3 }); fk.setAttribute('transform', 'translate(-340,80)');
+  const f1 = txt(cF, 'TU AS UN FAUX ?', { size: 46, fill: RED, anchor: 'start' }); f1.g.setAttribute('transform', 'translate(-240,-30)');
+  const f2 = txt(cF, 'GARDE-LE LONGTEMPS', { size: 50, anchor: 'start' }); f2.g.setAttribute('transform', 'translate(-240,50)');
+  const cV = el('g', {}, cam); card(cV, -430, -250, 860, 500, CREAM, 30, 10, 7);
+  const rl = el('g', {}, cV); fir(rl, 170, 120, { tiers: 3 }); rl.setAttribute('transform', 'translate(-340,-110)');
+  const v1 = txt(cV, 'TU ACHÈTES UN VRAI ?', { size: 46, fill: GREEN, sw: 7, anchor: 'start' }); v1.g.setAttribute('transform', 'translate(-240,-170)');
+  const items = ['🇫🇷 FRANÇAIS', '🌱 BIO SI TU PEUX', '✔ OU FAIR TREES', '♻️ POINT DE COLLECTE'].map((s, i) => {
+    const g = el('g', {}, cV), r = txt(g, s, { size: 46, anchor: 'start' }); g.setAttribute('transform', `translate(-240,${-70 + i * 85})`); return g; });
+  return t => {
+    hdr.update(CX, 250, pop(t, a + .05), -2);
+    at(cF, CX, 470, pop(t, a + .15, .35), -1);
+    show(f2.g, t >= tGar - .2);
+    at(cV, CX, 900, pop(t, tAch - .3, .35), 1);
+    const ts = [tFra, tBio, tFai, tCol];
+    items.forEach((g, i) => { g.setAttribute('opacity', t >= ts[i] - .2 ? 1 : 0); });
+  };
+}, { swipe: GREEN });
+
+// ====== 15. FIN : Et toi, ton sapin, il a quel âge ? Dis-le en commentaire. =============================
+S(T.cta, M.DUR, (cam, a) => {
+  const tAge = Wt('âge'), tEn = Wt('en', 1, tDis), tCm = Wt('commentaire');
+  bg(cam, NIGHT, false);
+  for (let i = 0; i < 30; i++) el('circle', { cx: fmt(hash(i + 3) * 960), cy: fmt(160 + hash(i + 70) * 700), r: fmt(2 + hash(i + 19) * 4), fill: CREAM, opacity: .6 }, cam);
+  const qb = el('g', {}, cam); card(qb, -420, -150, 840, 300, CREAM, 36, 12, 8);
+  title(qb, ['ET TOI, TON SAPIN,', ['IL A QUEL ÂGE ?', RED]], { size: 70, shadow: 0, sw: 10 });
+  const tree = fir(cam, 440, 320, { deco: true, fake: true, tiers: 4 });
+  const age = el('g', {}, cam); card(age, -90, -70, 180, 140, YEL, 70, 8, 7);
+  const an = bigNum(age, 90, INK); an.set('? ANS'); an.t.setAttribute('font-size', 56); an.t.setAttribute('y', 20); an.t.setAttribute('fill', INK); an.t.setAttribute('stroke-width', 0);
+  const bub = el('g', {}, cam); emoji(bub, '💬', 140);
+  const cta = el('g', {}, cam);
+  card(cta, -420, -110, 840, 230, CREAM, 40, 14, 8);
+  const w1 = txt(cta, 'DIS-LE', { size: 84 }), w2 = txt(cta, 'EN', { size: 84 }), w3 = txt(cta, 'COMMENTAIRE', { size: 84, fill: GREEN, sw: 10 });
+  const wx = -(w1.w + w2.w + 34) / 2;
+  w1.g.setAttribute('transform', `translate(${fmt(wx + w1.w / 2)},-12)`); w2.g.setAttribute('transform', `translate(${fmt(wx + w1.w + 34 + w2.w / 2)},-12)`);
+  w3.g.setAttribute('transform', 'translate(-40,84)');
+  const point = el('g', {}, cta); emoji(point, '👇', 90);
+  return t => {
+    at(qb, CX, 340, pop(t, a + .05, .35), -2);
+    const kC = p(t, tDis - .4, tDis - .1);
+    tree.blink(t);
+    at(tree.g, CX - 60, 1000 - kC * 150, pop(t, a + .2, .35) * (1 - kC * .35));
+    at(age, CX + 250, 720 - kC * 60, pop(t, tAge - .3, .35) * (1 - kC), -8 + Math.sin(t * 3) * 4);
+    at(cta, CX, 1090, pop(t, tDis - .1, .35), -2);
+    at(bub, CX + 330, 820, pop(t, tDis - .3, .4) * (1 + .06 * Math.sin(t * 5)), Math.sin(t * 2.5) * 5);
+    w1.g.setAttribute('opacity', t >= tDis ? 1 : 0); w2.g.setAttribute('opacity', t >= tEn ? 1 : 0); w3.g.setAttribute('opacity', t >= tCm ? 1 : 0);
+    tf(point, w3.w / 2 + 50, 70 + Math.abs(Math.sin(t * 5)) * 14, pop(t, tCm + .2), 0);
+  };
+}, { swipe: RED });
+
+captions({ until: T.cta + .2 });
+Motion.selene({ env: window.ENV, pos: t => ({ x: 165, y: 1660, k: E.out(clamp((t - .1) / .5)) }) });
+start();
+})();
+</script>
+</body>
+</html>

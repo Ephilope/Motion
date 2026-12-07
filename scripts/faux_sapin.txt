@@ -1,0 +1,29 @@
+# Voix-off de faux_sapin.html (7 décembre 2026, suite de la vidéo « sapin » : faux sapin ou vrai sapin, écologie + éthique). Syntaxe : voir docs/MODELE.md, section « Voix-off ».
+# Ton : enquête, vif, un peu malicieux (pas le mode triste).
+# Sources :
+# - Que Choisir, 03/12/2024 : ADEME (déc. 2022) un sapin artificiel est gardé ~8 ans en moyenne, il faudrait au moins le double pour battre un naturel ; Ellipsos 2009 : 48,3 kg eqCO2 (faux) vs 3,1 kg/an (vrai).
+#   https://www.quechoisir.org/actualite-sapin-naturel-ou-sapin-artificiel-lequel-a-le-plus-faible-impact-carbone-n132898/
+# - Europe 1 : au moins 80 % des boules, guirlandes et sapins en plastique vendus en Occident sont fabriqués à Yiwu (Chine). https://www.europe1.fr/node/173017
+# - Gizmodo (d'après The Guardian, 2014) : ouvriers de Yiwu ~70 centimes de dollar de l'heure, 12 h par jour, 6 jours sur 7. https://gizmodo.com/a-single-chinese-town-makes-most-of-the-worlds-christma-1673551148
+# - Euronews, 23/12/2023 : PVC, acier et aluminium soudés ensemble, non recyclables, finissent en décharge. https://www.euronews.com/my-europe/2023/12/23/fact-check-are-real-or-artificial-christmas-trees-better-for-the-environment
+# - Maas et al., Journal of Environmental Health, déc. 2004 ; UGA Extension : certains vieux sapins en PVC émettent de la poussière de plomb. https://fieldreport.caes.uga.edu/news/some-holiday-trees-greenery-may-contain-lead/
+# - BUND (Allemagne), test 2023 : plus des 2/3 des sapins contaminés, dont 4 Nordmann avec des pesticides non autorisés dans l'UE. https://www.chemeurope.com/fr/news/1182340/test-bund-sur-les-sapins-de-noel-2023-plus-des-deux-tiers-des-arbres-sont-contamines-par-des-pesticides.html
+# - Carbon Trust (via CNN) : sapin 2 m en décharge = 16 kg eqCO2 (méthane) ; broyé/composté = 3,5 kg. https://edition.cnn.com/2016/12/09/world/christmas-tree-fake-real
+# - Carenews, 03/12/2025 : Sapins-noel.fr a arrêté « Adopte un sapin » : « Nos sapins en pot ne sont pas repartis ». https://www.carenews.com/carenews-info/news/la-location-de-sapins-de-noel-en-pots-une-alternative-ecolo
+# - Fair Trees (cueilleurs payés ~4 fois plus, harnais, assurance) : National Geographic 2017, voir scripts/sapin.txt.
+Ton faux sapin doit survivre à seize Noëls pour polluer moins qu'un vrai et en France on le garde à peine huit ans.
+Hier, je t'ai raconté les cueilleurs qui risquent leur vie pour les graines de nos sapins. Et beaucoup se sont dit : bon… cette année, je prends un faux.
+Alors on va juger. Faux ou vrai_? Pour la planète… et pour les humains.
+Commençons par le faux. La plupart des sapins en plastique vendus en Occident sortent d'une seule ville chinoise : Yiwu.
+Selon une enquête du Guardian, les ouvriers y travaillaient douze heures par jour, six jours sur sept. Pour moins d'un euro de l'heure.
+Ton sapin est fait de plastique PVC, collé sur du métal. Impossible de les séparer. Donc impossible de le recycler. Il finit enterré… ou brûlé.
+Et pour compenser sa fabrication, il faudrait le garder au moins seize ans. Selon l'ADEME, on le garde en moyenne huit ans.
+Bonus : des chercheurs américains ont trouvé de la poussière de plomb sur certains vieux sapins en plastique.
+Donc le vrai gagne_? Pas si vite.
+En Allemagne, une association a testé des sapins de Noël. Plus de deux sur trois avaient des traces de pesticides. Certains, des produits interdits en Europe.
+Et le vrai piège arrive en janvier. Si ton sapin finit à la poubelle et pourrit dans une décharge… il relâche du méthane. Résultat : quatre fois plus de CO2[cé o deux] que s'il est broyé au point de collecte.
+Et le sapin en pot qu'on replante après Noël_? Un site français a arrêté son opération « Adopte un sapin ». Leur explication : « Nos sapins en pot ne sont pas repartis. »
+Alors, mon verdict_? Le sapin le plus écolo… c'est celui que tu as déjà.
+Tu as un faux_? Garde-le le plus longtemps possible. Tu achètes un vrai_? Choisis-le français, bio si tu peux, ou d'une marque qui paie bien ses cueilleurs, comme Fair Trees. Et en janvier, apporte-le au point de collecte.
+Et toi, ton sapin, il a quel âge_? Dis-le en commentaire.
+Moi, c'est Séléné. Abonne-toi pour ne rien rater_!
