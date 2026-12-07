@@ -18,10 +18,10 @@
 (async () => {
 const { M, setup, start, S, Wt, captions, addShake, E, p, pop, lerp, clamp, fmt, el, show, tf, txt, title, card, chip, emoji, bg, hash } = Motion;
 await setup({
-  duration: 118.5,
+  duration: 66.5,
   words: window.WORDS,
   audio: 'assets/voix_faux_sapin.mp3',
-  emojis: '🎄🌍🧑🇨🇳🏭🔥⛏️♻️🇩🇪☠️👑⚖️🌱🇫🇷💬👇✔📅',
+  emojis: '🎄🇨🇳🏭🔥⛏️♻️🇩🇪☠️👑⚖️🌱🇫🇷💬👇✔',
 });
 const { W, H, CX } = M, { GREEN, RED, CREAM, INK, WHITE } = M.C;
 const YEL = '#FFD23F', BLUE = '#3498DB', GREY = '#B8B2A7', NIGHT = '#2C3E50', METAL = '#9AA5B1';
@@ -128,10 +128,9 @@ function bubbleText(parent, lines, fill = WHITE, size = 54, w = 620, h = 190) {
 // --- débuts de scène, calés sur la voix ------------------------------------------
 const tYiwu = Wt('Yiwu');
 const T = {
-  hier: Wt('Hier') - .2, juge: Wt('juger') - .5, plup: Wt('plupart') - .35, selon: Wt('Selon') - .2,
-  pvc: Wt('Ton', 1, tYiwu + 3) - .2, comp: Wt('compenser') - .5, bonus: Wt('Bonus') - .15,
-  donc: Wt('Donc', 1, Wt('Bonus')) - .2, alle: Wt('Allemagne') - .45, piege: Wt('piège') - .6,
-  pot: Wt('Et', 1, Wt('collecte')) - .15, verd: Wt('verdict') - .6, conseil: Wt('Tu', 1, Wt('déjà')) - .15,
+  hier: Wt('Hier') - .2, plup: Wt('plupart') - .35, selon: Wt('Selon') - .2,
+  pvc: Wt('Et', 1, Wt("l'heure")) - .2, donc: Wt('Donc') - .2, alle: Wt('Allemagne') - .45, piege: Wt('piège') - .6,
+  pot: Wt('pot', 1, Wt('collecte')) - .9, verd: Wt('verdict') - .6, conseil: Wt('Un', 1, Wt('déjà')) - .15,
   cta: Wt('toi') - .4,
 };
 const tDis = Wt('Dis-le');
@@ -175,15 +174,15 @@ S(0, T.hier, (cam) => {
     bn.lid(1 - p(t, tHuit + .3, tHuit + .5));
     at(bn.g, tx, 1160, kB);
     show(bn.g, kB > 0);
-    st.update(CX - 60, 800, t, tHuit + .1, -8);
+    st.update(CX - 130, 930, t, tHuit + .1, -8);
     shock(t, tSei + .15, .3, .25);
     shock(t, tHuit + .45, .35, .45);
   };
 });
 
 // ====== 2. HIER : les cueilleurs qui risquent leur vie… beaucoup se sont dit « je prends un faux » =======
-S(T.hier, T.juge, (cam, a) => {
-  const tCue = Wt('cueilleurs'), tBea = Wt('beaucoup'), tBon = Wt('bon');
+S(T.hier, T.plup, (cam, a) => {
+  const tCue = Wt('cueilleurs'), tBea = Wt('Alors'), tBon = Wt('Alors') + .1;
   bg(cam);
   const tag = chip(cam, 'HIER', INK, CREAM, 52);
   const tree = fir(cam, 640, 380, { tiers: 5 });
@@ -191,7 +190,7 @@ S(T.hier, T.juge, (cam, a) => {
   const lab = chip(cam, 'LES CUEILLEURS DE GRAINES', RED, CREAM, 40);
   const ppl = el('g', {}, cam);
   for (let i = 0; i < 3; i++) { const g = el('g', {}, ppl); el('circle', { cx: (i - 1) * 110, cy: -150, r: 40, fill: '#E0B48A', stroke: INK, 'stroke-width': 6 }, g); el('path', { d: `M${(i - 1) * 110 - 50},-40 Q${(i - 1) * 110},-120 ${(i - 1) * 110 + 50},-40 Z`, fill: [BLUE, YEL, GREEN][i], stroke: INK, 'stroke-width': 6 }, g); }
-  const bub = el('g', {}, cam); bubbleText(bub, ['CETTE ANNÉE,', ['JE PRENDS UN FAUX !', RED]], WHITE, 48, 640, 180);
+  const bub = el('g', {}, cam); bubbleText(bub, ['CETTE ANNÉE,', ['UN FAUX SAPIN ?', RED]], WHITE, 52, 600, 180);
   return t => {
     tag.update(CX, 250, pop(t, a + .05), -2);
     const kP = p(t, tBea - .4, tBea - .1);
@@ -204,35 +203,12 @@ S(T.hier, T.juge, (cam, a) => {
   };
 }, { swipe: GREEN });
 
-// ====== 3. ON VA JUGER : faux ou vrai ? pour la planète… et pour les humains. Commençons par le faux. =======
-S(T.juge, T.plup, (cam, a) => {
-  const tFaux = Wt('Faux', 1, a), tVrai = Wt('vrai', 1, a), tPla = Wt('planète'), tHum = Wt('humains'), tCom = Wt('Commençons');
-  bg(cam);
-  const head = el('g', {}, cam); title(head, ['LE VERDICT', ['DE SÉLÉNÉ', RED]], { size: 96, shadow: 0, sw: 12 });
-  const sc = el('g', {}, cam); emoji(sc, '⚖️', 110);
-  const fk = fir(cam, 420, 300, { fake: true, tiers: 4 }), rl = fir(cam, 420, 300, { tiers: 4 });
-  const lF = chip(cam, 'FAUX', RED, CREAM, 56), lV = chip(cam, 'VRAI', GREEN, INK, 56);
-  const c1 = chip(cam, '🌍 LA PLANÈTE', CREAM, INK, 40), c2 = chip(cam, '🧑 LES HUMAINS', CREAM, INK, 40);
-  return t => {
-    const kC = p(t, tCom - .2, tCom + .2);
-    at(head, CX, 270, pop(t, a + .05, .35), -2);
-    at(sc, CX, 420, .8 * pop(t, a + .3, .35), Math.sin(t * 2) * 6);
-    at(fk.g, 290 + kC * 220, 1130, pop(t, tFaux - .2, .35) * (1 + kC * .2));
-    at(rl.g, 730, 1130, pop(t, tVrai - .2, .35) * (1 - kC));
-    lF.update(290 + kC * 220, 650, pop(t, tFaux - .1), -3);
-    lV.update(730, 650, pop(t, tVrai - .1) * (1 - kC), 3);
-    c1.update(290, 540, pop(t, tPla - .4) * (1 - kC), -2);
-    c2.update(730, 540, pop(t, tHum - .5) * (1 - kC), 2);
-    shock(t, tFaux, .25, .15);
-  };
-}, { swipe: RED });
-
 // ====== 4. LA PLUPART des sapins en plastique vendus en Occident sortent d'une seule ville chinoise : Yiwu ==
 S(T.plup, T.selon, (cam, a) => {
-  const tPla = Wt('plastique', 1, a), tSor = Wt('sortent'), tSeu = Wt('seule');
+  const tPla = Wt('faux', 1, a), tSor = Wt('sortent'), tSeu = Wt('seule');
   bg(cam);
   const head = el('g', {}, cam); title(head, [['LA PLUPART', RED]], { size: 120, shadow: 0, sw: 12 });
-  const sub = chip(cam, 'DES SAPINS EN PLASTIQUE VENDUS EN OCCIDENT', INK, CREAM, 32);
+  const sub = chip(cam, 'DES FAUX SAPINS VENDUS EN OCCIDENT', INK, CREAM, 36);
   const grid = [];
   for (let i = 0; i < 12; i++) { const g = el('g', {}, cam); fir(g, 170, 120, { fake: true, tiers: 3 }); grid.push(g); }
   const fac = el('g', {}, cam); emoji(fac, '🏭', 260);
@@ -244,7 +220,7 @@ S(T.plup, T.selon, (cam, a) => {
     sub.update(CX, 440, pop(t, tPla - .3), 2);
     grid.forEach((g, i) => {
       const x0 = 210 + (i % 4) * 200, y0 = 700 + Math.floor(i / 4) * 200;
-      at(g, lerp(x0, CX, kF), lerp(y0, 860, kF), pop(t, tPla - .1 + i * .04, .3) * (1 - kF));
+      at(g, lerp(x0, CX, kF), lerp(y0, 860, kF), pop(t, a + .2 + i * .04, .3) * (1 - kF));
     });
     at(fac, CX, 820, pop(t, tSor + .1, .35));
     city.update(CX, 1010, pop(t, tSeu - .2), -2);
@@ -256,10 +232,10 @@ S(T.plup, T.selon, (cam, a) => {
 
 // ====== 5. SELON LE GUARDIAN : 12 h par jour, 6 jours sur 7, moins d'un euro de l'heure ==================
 S(T.selon, T.pvc, (cam, a) => {
-  const tEnq = Wt('enquête'), tDou = Wt('douze'), tSix = Wt('six'), tMoi = Wt('moins', 1, a);
+  const tEnq = Wt('Guardian'), tDou = Wt('douze'), tSix = Wt('jour', 1, a), tMoi = Wt('moins', 1, a);
   bg(cam);
   const hdr = chip(cam, '🇨🇳 À YIWU', RED, CREAM, 52);
-  const src = chip(cam, "SELON UNE ENQUÊTE DU GUARDIAN (2014)", INK, CREAM, 34);
+  const src = chip(cam, "SELON LE GUARDIAN (ENQUÊTE DE 2014)", INK, CREAM, 34);
   const clk = el('g', {}, cam);
   el('circle', { r: 150, fill: INK, transform: 'translate(12,12)' }, clk);
   el('circle', { r: 150, fill: CREAM, stroke: INK, 'stroke-width': 9 }, clk);
@@ -267,30 +243,29 @@ S(T.selon, T.pvc, (cam, a) => {
   const hand = el('line', { x1: 0, y1: 0, x2: 0, y2: -110, stroke: RED, 'stroke-width': 10, 'stroke-linecap': 'round' }, clk);
   const hand2 = el('line', { x1: 0, y1: 0, x2: 0, y2: -75, stroke: INK, 'stroke-width': 12, 'stroke-linecap': 'round' }, clk);
   const h12 = chip(cam, '12 H PAR JOUR', INK, CREAM, 52);
-  const j6 = chip(cam, '6 JOURS SUR 7', INK, CREAM, 52);
+  
   const pay = el('g', {}, cam), pn = bigNum(pay, 105, RED); pn.set('< 1 € / HEURE');
   return t => {
     hdr.update(CX, 250, pop(t, a + .05), -2);
     src.update(CX, 380, pop(t, tEnq - .3), 2);
     at(clk, 290, 640, pop(t, tDou - .4, .35));
     hand.setAttribute('transform', `rotate(${fmt(t * 360)})`); hand2.setAttribute('transform', `rotate(${fmt(t * 30)})`);
-    h12.update(720, 580, pop(t, tDou - .1), -3);
-    j6.update(720, 720, pop(t, tSix - .1), 3);
+    h12.update(720, 640, pop(t, tDou - .1), -3);
     at(pay, CX, 960, pop(t, tMoi - .15, .35), -3);
     shock(t, tMoi + .05, .3, .3);
   };
 }, { swipe: RED });
 
 // ====== 6. PVC COLLÉ SUR DU MÉTAL : impossible de séparer, donc de recycler. Il finit enterré… ou brûlé. =====
-S(T.pvc, T.comp, (cam, a) => {
-  const tPvc = Wt('PVC'), tMet = Wt('métal'), tImp = Wt('Impossible'), tDon = Wt('Donc'), tFin = Wt('finit');
+S(T.pvc, T.donc, (cam, a) => {
+  const tPvc = Wt('plastique', 1, a), tMet = Wt('métal'), tImp = Wt('collé'), tDon = Wt('Impossible'), tFin = Wt('finira');
   bg(cam);
   const head = el('g', {}, cam); title(head, ['PLASTIQUE', ['+ MÉTAL', RED]], { size: 100, shadow: 0, sw: 12 });
   // une branche : tige en métal + aiguilles en PVC
   const br = el('g', {}, cam);
   el('rect', { x: -330, y: -12, width: 660, height: 24, rx: 12, fill: METAL, stroke: INK, 'stroke-width': 7 }, br);
   for (let i = 0; i < 22; i++) { const x = -300 + i * 28; el('path', { d: `M${x},0 l-18,${i % 2 ? -70 : 70}`, stroke: INK, 'stroke-width': 13, 'stroke-linecap': 'round' }, br); el('path', { d: `M${x},0 l-18,${i % 2 ? -70 : 70}`, stroke: PLA2, 'stroke-width': 7, 'stroke-linecap': 'round' }, br); }
-  const lP = chip(cam, 'PVC', PLA2, INK, 44), lM = chip(cam, 'MÉTAL', METAL, INK, 44);
+  const lP = chip(cam, 'PLASTIQUE', PLA2, INK, 44), lM = chip(cam, 'MÉTAL', METAL, INK, 44);
   const st = stamp(cam, 'INSÉPARABLES', RED, 70);
   const rec = el('g', {}, cam); emoji(rec, '♻️', 170);
   el('line', { x1: -110, y1: -110, x2: 110, y2: 110, stroke: RED, 'stroke-width': 26, 'stroke-linecap': 'round' }, rec);
@@ -302,76 +277,18 @@ S(T.pvc, T.comp, (cam, a) => {
     at(br, CX, 600, pop(t, tPvc - .3, .35) * (1 - kD * .25), -4 + Math.sin(t * 2) * 2);
     lP.update(CX - 180, 470, pop(t, tPvc - .1) * (1 - kD), -4);
     lM.update(CX + 200, 730, pop(t, tMet - .2) * (1 - kD), 4);
-    st.update(CX, 860, t, tImp - .1, -5); show(st.g, t >= tImp - .1 && kD < 1);
+    st.update(CX, 860, t, tImp + .2, -5); show(st.g, t >= tImp + .2 && kD < 1);
     at(rec, CX - 200, 860, pop(t, tDon, .35) * (1 - kF));
-    nrec.update(CX + 150, 860, pop(t, tDon + .2) * (1 - kF), 3);
-    e1.update(CX - 120, 840, pop(t, tFin - .1), -3);
-    e2.update(CX + 140, 1000, pop(t, tFin + .4), 3);
-    shock(t, tImp + .1, .3, .25);
-  };
-}, { swipe: GREEN });
-
-// ====== 7. IL FAUDRAIT LE GARDER 16 ANS. Selon l'ADEME, on le garde en moyenne 8 ans ======================
-S(T.comp, T.bonus, (cam, a) => {
-  const tSei = Wt('seize', 1, a), tAde = Wt("l'ADEME"), tHuit = Wt('huit', 1, a);
-  bg(cam);
-  const head = el('g', {}, cam); title(head, ['POUR COMPENSER', ['SA FABRICATION', RED]], { size: 74, shadow: 0, sw: 10 });
-  const boxes = [];
-  for (let i = 0; i < 16; i++) {
-    const g = el('g', {}, cam), r = el('rect', { x: -78, y: -70, width: 156, height: 140, rx: 20, fill: CREAM, stroke: INK, 'stroke-width': 7 }, g);
-    const n = txt(g, String(i + 1), { size: 56 }); n.g.setAttribute('transform', 'translate(0,20)');
-    const x = el('path', { d: 'M-50,-45 L50,45 M50,-45 L-50,45', stroke: RED, 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
-    boxes.push({ g, r, x });
-  }
-  const need = chip(cam, 'IL FAUDRAIT 16 ANS', GREEN, INK, 50);
-  const real = chip(cam, "EN MOYENNE : 8 ANS (ADEME)", RED, CREAM, 46);
-  const yr = chip(cam, 'ANNÉES', INK, CREAM, 36);
-  return t => {
-    at(head, CX, 300, pop(t, a + .05, .35), -2);
-    yr.update(CX, 440, pop(t, a + .3), 2);
-    const kR = p(t, tAde - .1, tHuit + .2);
-    boxes.forEach((b, i) => {
-      at(b.g, 225 + (i % 4) * 190, 560 + Math.floor(i / 4) * 150, pop(t, a + .4 + i * .08, .3));
-      const filled = t >= tSei - .3 + i * .03;
-      b.r.setAttribute('fill', i >= 8 && kR > (i - 8) / 8 ? GREY : (filled ? GREEN : CREAM));
-      show(b.x, i >= 8 && kR > (i - 8) / 8);
-    });
-    need.update(CX, 1140, pop(t, tSei - .1) * (1 - p(t, tAde - .4, tAde - .2)), -2);
-    real.update(CX, 1140, pop(t, tAde - .2), 2);
-    shock(t, tHuit + .1, .3, .25);
-  };
-}, { swipe: RED });
-
-// ====== 8. BONUS : de la poussière de plomb sur certains vieux sapins en plastique =========================
-S(T.bonus, T.donc, (cam, a) => {
-  const tChe = Wt('chercheurs'), tPou = Wt('poussière'), tPlo = Wt('plomb'), tVie = Wt('vieux');
-  bg(cam);
-  const b = chip(cam, 'BONUS', YEL, INK, 60);
-  const src = chip(cam, 'SELON DES CHERCHEURS AMÉRICAINS', INK, CREAM, 38);
-  const tree = fir(cam, 500, 380, { fake: true, tiers: 5, colors: ['#7E9C8F', '#94B3A5'] });
-  const dust = []; for (let i = 0; i < 26; i++) dust.push(el('circle', { r: fmt(5 + hash(i + 3) * 7), fill: '#5D6D7E', opacity: .75 }, cam));
-  const tile = el('g', {}, cam);
-  card(tile, -120, -140, 240, 280, '#D5D8DC', 18, 12, 8);
-  const z = txt(tile, '82', { size: 40 }); z.g.setAttribute('transform', 'translate(-70,-90)');
-  const s1 = txt(tile, 'Pb', { size: 130, weight: 800 }); s1.g.setAttribute('transform', 'translate(0,40)');
-  const s2 = txt(tile, 'PLOMB', { size: 40 }); s2.g.setAttribute('transform', 'translate(0,110)');
-  const old = chip(cam, 'CERTAINS VIEUX SAPINS EN PLASTIQUE', RED, CREAM, 36);
-  return t => {
-    b.update(CX, 250, pop(t, a + .05), -3);
-    src.update(CX, 390, pop(t, tChe - .3), 2);
-    const tx = CX - 150;
-    at(tree.g, tx, 1130, pop(t, a + .2, .35));
-    const kd = p(t, tPou - .3, tPou + .2);
-    dust.forEach((d, i) => { const ph = (t * .5 + hash(i)) % 1; set(d, { cx: tx + (hash(i + 40) - .5) * 360, cy: 620 + ph * 500 }); d.setAttribute('opacity', fmt(kd * .75 * (1 - ph))); });
-    at(tile, 790, 760, pop(t, tPlo - .15, .35), 5);
-    old.update(CX, 520, pop(t, tVie - .3), -2);
-    shock(t, tPlo + .05, .3, .25);
+    nrec.update(CX + 150 - 150 * kF, 860 - 120 * kF, pop(t, tDon + .2), 3);
+    e1.update(CX - 120, 960, pop(t, tFin - .1), -3);
+    e2.update(CX + 140, 1090, pop(t, tFin + .4), 3);
+    shock(t, tImp + .4, .3, .25);
   };
 }, { swipe: GREEN });
 
 // ====== 9. DONC LE VRAI GAGNE ? Pas si vite. ===========================================================
 S(T.donc, T.alle, (cam, a) => {
-  const tGag = Wt('gagne'), tPas = Wt('Pas', 1, a);
+  const tGag = Wt('gagne'), tPas = Wt('Pas', 1, Wt('gagne'));
   bg(cam);
   const head = el('g', {}, cam); title(head, ['DONC LE VRAI', ['GAGNE ?', GREEN]], { size: 100, shadow: 0, sw: 12 });
   const tree = fir(cam, 600, 420, { tiers: 5 });
@@ -389,14 +306,13 @@ S(T.donc, T.alle, (cam, a) => {
 
 // ====== 10. EN ALLEMAGNE, un test : + de 2 sapins sur 3 avec des pesticides, certains interdits en Europe =====
 S(T.alle, T.piege, (cam, a) => {
-  const tTes = Wt('testé'), tDeux = Wt('deux', 1, a), tPes = Wt('pesticides'), tInt = Wt('interdits');
+  const tDeux = Wt('deux', 1, a), tPes = Wt('pesticides');
   bg(cam);
-  const hdr = chip(cam, '🇩🇪 UNE ASSOCIATION A TESTÉ (2023)', INK, CREAM, 42);
+  const hdr = chip(cam, '🇩🇪 TEST EN ALLEMAGNE (2023)', INK, CREAM, 42);
   const trees = [0, 1, 2].map(() => fir(cam, 340, 240, { tiers: 4 }));
   const skulls = [0, 1].map(() => { const g = el('g', {}, cam); emoji(g, '☠️', 110); return g; });
   const n = el('g', {}, cam), nb = bigNum(n, 115, RED); nb.set('+ DE 2 SUR 3');
   const sub = chip(cam, 'AVEC DES PESTICIDES', RED, CREAM, 50);
-  const st = stamp(cam, 'CERTAINS INTERDITS EN EUROPE', RED, 46);
   return t => {
     hdr.update(CX, 250, pop(t, a + .05), -2);
     trees.forEach((tr, i) => {
@@ -406,14 +322,13 @@ S(T.alle, T.piege, (cam, a) => {
     skulls.forEach((g, i) => at(g, 230 + i * 280, 680, pop(t, tPes - .2 + i * .12, .35), Math.sin(t * 3 + i) * 6));
     at(n, CX, 410, pop(t, tDeux - .2, .35), -3);
     sub.update(CX, 545, pop(t, tPes - .3), 2);
-    st.update(CX, 1145, t, tInt - .2, -3);
     shock(t, tDeux, .3, .25);
   };
 }, { swipe: GREEN });
 
 // ====== 11. LE PIÈGE DE JANVIER : à la poubelle, il pourrit en décharge, méthane… 4 fois plus de CO2 qu'au broyage =====
 S(T.piege, T.pot, (cam, a) => {
-  const tJan = Wt('janvier'), tPour = Wt('pourrit'), tPou = Wt('poubelle'), tDec = Wt('décharge'), tMet = Wt('méthane'), tRes = Wt('Résultat'),
+  const tJan = Wt('janvier'), tPour = Wt('pourrit'), tPou = Wt('poubelle'), tDec = Wt('décharge'), tRes = Wt('pollue'),
         tQua = Wt('quatre', 1, a), tBro = Wt('broyé');
   bg(cam);
   const cal = el('g', {}, cam);
@@ -464,13 +379,13 @@ S(T.piege, T.pot, (cam, a) => {
 
 // ====== 12. LE SAPIN EN POT ? « Adopte un sapin » arrêté : « Nos sapins en pot ne sont pas repartis. » =======
 S(T.pot, T.verd, (cam, a) => {
-  const tPot = Wt('pot', 1, a), tRep = Wt('replante'), tArr = Wt('arrêté'), tAdo = Wt('Adopte'), tExp = Wt('explication'), tPas = Wt('pas', 1, tExp), tRpt = Wt('repartis');
+  const tPot = Wt('pot', 1, a), tRep = Wt('pot', 1, a), tArr = Wt('arrêté'), tAdo = Wt('Adopte'), tExp = Wt('Leurs'), tPas = Wt('pas', 1, tExp), tRpt = Wt('repartis');
   bg(cam);
   const head = el('g', {}, cam); title(head, ['ET LE SAPIN', ['EN POT ?', GREEN]], { size: 96, shadow: 0, sw: 12 });
   const tr = el('g', {}, cam);
   const tree = fir(tr, 420, 300, { tiers: 4 });
   const pt = pot(tr);
-  const rp = chip(cam, 'REPLANTÉ APRÈS NOËL', GREEN, INK, 40);
+  const rp = chip(cam, 'À REPLANTER APRÈS NOËL', GREEN, INK, 40);
   const op = chip(cam, '« ADOPTE UN SAPIN »', CREAM, INK, 46);
   const st = stamp(cam, 'ARRÊTÉ', RED, 70);
   const q = el('g', {}, cam);
@@ -511,17 +426,17 @@ S(T.verd, T.conseil, (cam, a) => {
 
 // ====== 14. CONSEILS : faux → garde-le longtemps ; vrai → français, bio, Fair Trees, point de collecte =====
 S(T.conseil, T.cta, (cam, a) => {
-  const tGar = Wt('Garde-le'), tAch = Wt('achètes'), tFra = Wt('français'), tBio = Wt('bio'), tFai = Wt('Fair'), tCol = Wt('janvier', 1, a);
+  const tGar = Wt('Garde-le'), tAch = Wt('vrai', 1, a), tFra = Wt('Français'), tBio = Wt('bio'), tFai = Wt('Fair'), tCol = Wt('point', 1, a);
   bg(cam);
   const hdr = chip(cam, 'LE PLUS ÉCOLO : CELUI QUE TU AS DÉJÀ', GREEN, INK, 34);
   const cF = el('g', {}, cam); card(cF, -430, -110, 860, 220, CREAM, 30, 10, 7);
   const fk = el('g', {}, cF); fir(fk, 170, 120, { fake: true, tiers: 3 }); fk.setAttribute('transform', 'translate(-340,80)');
-  const f1 = txt(cF, 'TU AS UN FAUX ?', { size: 46, fill: RED, anchor: 'start' }); f1.g.setAttribute('transform', 'translate(-240,-30)');
+  const f1 = txt(cF, 'UN FAUX ?', { size: 46, fill: RED, anchor: 'start' }); f1.g.setAttribute('transform', 'translate(-240,-30)');
   const f2 = txt(cF, 'GARDE-LE LONGTEMPS', { size: 50, anchor: 'start' }); f2.g.setAttribute('transform', 'translate(-240,50)');
   const cV = el('g', {}, cam); card(cV, -430, -250, 860, 500, CREAM, 30, 10, 7);
   const rl = el('g', {}, cV); fir(rl, 170, 120, { tiers: 3 }); rl.setAttribute('transform', 'translate(-340,-110)');
-  const v1 = txt(cV, 'TU ACHÈTES UN VRAI ?', { size: 46, fill: GREEN, sw: 7, anchor: 'start' }); v1.g.setAttribute('transform', 'translate(-240,-170)');
-  const items = ['🇫🇷 FRANÇAIS', '🌱 BIO SI TU PEUX', '✔ OU FAIR TREES', '♻️ POINT DE COLLECTE'].map((s, i) => {
+  const v1 = txt(cV, 'UN VRAI ?', { size: 46, fill: GREEN, sw: 7, anchor: 'start' }); v1.g.setAttribute('transform', 'translate(-240,-170)');
+  const items = ['🇫🇷 FRANÇAIS', '🌱 BIO', '✔ OU FAIR TREES', '♻️ POINT DE COLLECTE'].map((s, i) => {
     const g = el('g', {}, cV), r = txt(g, s, { size: 46, anchor: 'start' }); g.setAttribute('transform', `translate(-240,${-70 + i * 85})`); return g; });
   return t => {
     hdr.update(CX, 250, pop(t, a + .05), -2);

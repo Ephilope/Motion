@@ -1,4 +1,4 @@
-# Voix-off de faux_sapin.html (7 décembre 2026, suite de la vidéo « sapin » : faux sapin ou vrai sapin, écologie + éthique). Syntaxe : voir docs/MODELE.md, section « Voix-off ».
+# Voix-off de faux_sapin.html (7 décembre 2026, suite de la vidéo « sapin » : faux sapin ou vrai sapin, écologie + éthique). Syntaxe : voir docs/MODELE.md, section « Voix-off ». Version courte (≤ 1 min 15, demande de Benoit du 7 déc.).
 # Ton : enquête, vif, un peu malicieux (pas le mode triste).
 # Sources :
 # - Que Choisir, 03/12/2024 : ADEME (déc. 2022) un sapin artificiel est gardé ~8 ans en moyenne, il faudrait au moins le double pour battre un naturel ; Ellipsos 2009 : 48,3 kg eqCO2 (faux) vs 3,1 kg/an (vrai).
@@ -12,18 +12,15 @@
 # - Carenews, 03/12/2025 : Sapins-noel.fr a arrêté « Adopte un sapin » : « Nos sapins en pot ne sont pas repartis ». https://www.carenews.com/carenews-info/news/la-location-de-sapins-de-noel-en-pots-une-alternative-ecolo
 # - Fair Trees (cueilleurs payés ~4 fois plus, harnais, assurance) : National Geographic 2017, voir scripts/sapin.txt.
 Ton faux sapin doit survivre à seize Noëls pour polluer moins qu'un vrai et en France on le garde à peine huit ans.
-Hier, je t'ai raconté les cueilleurs qui risquent leur vie pour les graines de nos sapins. Et beaucoup se sont dit : bon… cette année, je prends un faux.
-Alors on va juger. Faux ou vrai_? Pour la planète… et pour les humains.
-Commençons par le faux. La plupart des sapins en plastique vendus en Occident sortent d'une seule ville chinoise : Yiwu.
-Selon une enquête du Guardian, les ouvriers y travaillaient douze heures par jour, six jours sur sept. Pour moins d'un euro de l'heure.
-Ton sapin est fait de plastique PVC, collé sur du métal. Impossible de les séparer. Donc impossible de le recycler. Il finit enterré… ou brûlé.
-Et pour compenser sa fabrication, il faudrait le garder au moins seize ans. Selon l'ADEME, on le garde en moyenne huit ans.
-Bonus : des chercheurs américains ont trouvé de la poussière de plomb sur certains vieux sapins en plastique.
+Hier, je t'ai parlé des cueilleurs de graines de sapin. Alors cette année, tu prends un faux_? On va juger.
+La plupart des faux sapins vendus en Occident sortent d'une seule ville chinoise : Yiwu.
+Selon le Guardian, les ouvriers y travaillaient douze heures par jour. Pour moins d'un euro de l'heure.
+Et ton sapin, c'est du plastique collé sur du métal. Impossible à recycler. Il finira enterré… ou brûlé.
 Donc le vrai gagne_? Pas si vite.
-En Allemagne, une association a testé des sapins de Noël. Plus de deux sur trois avaient des traces de pesticides. Certains, des produits interdits en Europe.
-Et le vrai piège arrive en janvier. Si ton sapin finit à la poubelle et pourrit dans une décharge… il relâche du méthane. Résultat : quatre fois plus de CO2[cé o deux] que s'il est broyé au point de collecte.
-Et le sapin en pot qu'on replante après Noël_? Un site français a arrêté son opération « Adopte un sapin ». Leur explication : « Nos sapins en pot ne sont pas repartis. »
-Alors, mon verdict_? Le sapin le plus écolo… c'est celui que tu as déjà.
-Tu as un faux_? Garde-le le plus longtemps possible. Tu achètes un vrai_? Choisis-le français, bio si tu peux, ou d'une marque qui paie bien ses cueilleurs, comme Fair Trees. Et en janvier, apporte-le au point de collecte.
+En Allemagne, plus de deux sapins testés sur trois avaient des traces de pesticides.
+Et le piège arrive en janvier. Jeté à la poubelle, ton sapin pourrit en décharge… et pollue quatre fois plus que s'il est broyé au point de collecte.
+Et le sapin en pot_? Un site français a arrêté son opération « Adopte un sapin ». Leurs sapins en pot ne sont pas repartis.
+Mon verdict_? Le sapin le plus écolo… c'est celui que tu as déjà.
+Un faux_? Garde-le longtemps. Un vrai_? Français, bio ou Fair Trees, et au point de collecte en janvier.
 Et toi, ton sapin, il a quel âge_? Dis-le en commentaire.
 Moi, c'est Séléné. Abonne-toi pour ne rien rater_!
